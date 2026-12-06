@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pramana — Offline Digital Evidence Triage Workbench</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'monospace'],
+            },
+            boxShadow: {
+              soft: '0 4px 20px -2px rgba(24, 24, 27, 0.04)',
+              float: '0 10px 30px -5px rgba(24, 24, 27, 0.08)',
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F4F5F7;
+      color: #18181B;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .shadow-soft { box-shadow: 0 4px 20px -2px rgba(24, 24, 27, 0.04); }
+    .shadow-float { box-shadow: 0 10px 30px -5px rgba(24, 24, 27, 0.08); }
+    .bg-striped-orange {
+      background-color: #F25C2A;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.24),
+        rgba(255, 255, 255, 0.24) 4px,
+        transparent 4px,
+        transparent 8px
+      );
+    }
+    .bg-striped-track {
+      background-color: #F4F5F7;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #E4E6EB,
+        #E4E6EB 4px,
+        transparent 4px,
+        transparent 8px
+      );
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #D4D4D8; border-radius: 9999px; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeSlideUp 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="w-screen min-h-screen overflow-x-hidden bg-[#F4F5F7]">
+
+  <!-- PERSISTENT RECORDING & DEMO COMPLIANCE BAR (AIRPLANE MODE + 100% SYNTHETIC) -->
+  <div class="w-full bg-[#18181B] text-white px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold border-b border-white/10">
+    <div class="flex items-center gap-3">
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">
+        <i data-lucide="plane" class="w-3.5 h-3.5"></i>
+        AIRPLANE MODE ON • OFFLINE (127.0.0.1)
+      </span>
+      <span class="hidden sm:inline text-zinc-400">Nothing leaves this laptop</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="px-2.5 py-0.5 rounded-full bg-[#F25C2A] text-white font-extrabold tracking-wide uppercase">
+        100% SYNTHETIC DATA — NO REAL VICTIM DATA
+      </span>
+      <span class="hidden md:inline font-mono text-zinc-300">Active Demo Case: PRM-2026-042</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 1: OFFICER AIR-GAPPED LOGIN SCREEN                               -->
+  <!-- ===================================================================== -->
+  <div id="loginView" class="w-full min-h-[calc(100vh-34px)] bg-[#F4F5F7] flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-4xl bg-white rounded-[28px] shadow-float border border-[#EAECEF] overflow-hidden grid grid-cols-1 lg:grid-cols-12 animate-in">
+      <!-- Left Dark Charcoal Brand & Offline Guarantee Panel -->
+      <div class="lg:col-span-5 bg-[#18181B] text-white p-7 sm:p-8 flex flex-col justify-between gap-6">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-[#F25C2A] flex items-center justify-center text-white shadow-sm">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </div>
+            <div>
+              <span class="font-bold text-lg tracking-tight">Pramana</span>
+              <span class="ml-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-zinc-300">v2.6</span>
+            </div>
+          </div>
+
+          <h2 class="text-2xl font-bold tracking-tight mt-7 leading-snug">
+            Offline Evidence Check &amp; Court File Helper
+          </h2>
+          <p class="text-xs text-zinc-400 mt-2.5 leading-relaxed">
+            Works 100% offline with no internet. Every file gets a safety lock (SHA-256) so it cannot be changed, and an officer checks the original file first before seeing AI hints.
+          </p>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+            <span class="text-zinc-200 font-medium">Offline Mode On — No Data Leaves This PC</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-2.5">
+            <i data-lucide="shield-check" class="w-4 h-4 text-[#F25C2A] shrink-0"></i>
+            <span class="text-zinc-200 font-medium">100% Synthetic Case PRM-2026-042 Ready</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Officer Login Form -->
+      <div class="lg:col-span-7 p-7 sm:p-9 flex flex-col justify-center">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-zinc-900">Officer Login</h1>
+            <p class="text-xs text-zinc-500 mt-0.5">Enter your details below to open your case list</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">Offline PC</span>
+        </div>
+
+        <div class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Officer Name &amp; Rank</label>
+              <input id="loginOfficerName" type="text" value="SI R. Sharma" class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F9FA] border border-[#EAECEF] text-xs font-semibold text-zinc-900 focus:outline-none focus:border-zinc-900 focus:bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Belt / ID Number</label>
+              <input id="loginBadgeId" type="text" value="UPP-CYB-4092" class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F9FA] border border-[#EAECEF] font-mono text-xs font-semibold text-zinc-900 focus:outline-none focus:border-zinc-900 focus:bg-white" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Police Station / Cyber Desk</label>
+            <select id="loginStationNode" class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F9FA] border border-[#EAECEF] text-xs font-semibold text-zinc-900 focus:outline-none focus:border-zinc-900 focus:bg-white">
+              <option value="Cyber Crime Police Station — Ghaziabad (Offline PC)">Cyber Crime Police Station — Ghaziabad (Offline PC)</option>
+              <option value="Police Station Wi-Fi Server — Sector 20 Noida">Police Station Wi-Fi Server — Sector 20 Noida</option>
+              <option value="Training Lab PC — Practice Cases">Training Lab PC — Practice Cases</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Station Password / PIN</label>
+            <input id="loginPin" type="password" value="123456" class="w-full px-4 py-2.5 rounded-2xl bg-[#F8F9FA] border border-[#EAECEF] text-xs font-semibold text-zinc-900 focus:outline-none focus:border-zinc-900 focus:bg-white" />
+          </div>
+
+          <div class="pt-2">
+            <button id="loginSubmitBtn" type="button" onclick="goToCasesPage()" class="w-full py-3.5 px-5 rounded-full bg-[#18181B] hover:bg-zinc-800 active:scale-[0.99] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer">
+              <span>Login &amp; Open Case List</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 2: CASES DIRECTORY & MULTI-MODAL UPLOAD WORKFLOW                 -->
+  <!-- ===================================================================== -->
+  <div id="casesView" class="hidden w-full min-h-screen bg-[#F4F5F7] p-4 sm:p-6 lg:px-8 lg:py-6 flex flex-col gap-5">
+    <!-- Top Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 bg-white px-4 py-2 rounded-full shadow-soft border border-[#EAECEF]">
+        <div class="w-8 h-8 rounded-full bg-[#F25C2A] flex items-center justify-center text-white">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <span class="font-bold text-[17px] tracking-tight text-zinc-900">Pramana</span>
+        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600">Case List</span>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <div class="bg-white pl-3 pr-3.5 py-1.5 rounded-full shadow-soft border border-[#EAECEF] flex items-center gap-2.5">
+          <div id="casesOfficerInitials" class="w-7 h-7 rounded-full bg-zinc-900 text-white font-bold text-[11px] flex items-center justify-center">RS</div>
+          <span id="casesOfficerLabel" class="text-xs font-bold text-zinc-900">SI R. Sharma</span>
+        </div>
+        <button type="button" onclick="backToLogin()" class="px-3.5 py-2 rounded-full bg-white hover:bg-zinc-100 border border-[#EAECEF] shadow-soft text-xs font-semibold text-zinc-700 flex items-center gap-1.5 cursor-pointer">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Title & New Case CTA -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight text-zinc-900">Your Investigation Cases</h1>
+        <p class="text-xs text-zinc-500 mt-0.5">Click any case box below to check its evidence, or add a new case and upload files.</p>
+      </div>
+      <button type="button" onclick="toggleUploadBox()" class="px-5 py-2.5 rounded-full bg-[#F25C2A] hover:brightness-110 text-white text-xs font-bold flex items-center gap-2 shadow-sm transition-all self-start sm:self-auto cursor-pointer">
+        <i data-lucide="folder-plus" class="w-4 h-4"></i>
+        <span>+ Add New Case &amp; Files</span>
+      </button>
+    </div>
+
+    <!-- EXISTING CASES GRID -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5" id="casesGridContainer">
+      <!-- Populated dynamically via JS -->
+    </section>
+
+    <!-- DEDICATED CASE DETAILS & MULTI-MODAL UPLOAD SECTION -->
+    <section id="caseUploadSection" class="bg-white rounded-[24px] p-5 sm:p-6 shadow-soft border border-[#EAECEF] space-y-5">
+      <div class="flex items-center justify-between border-b border-[#EAECEF] pb-3.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-[#F25C2A] flex items-center justify-center text-white">
+            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-zinc-900">Add New Case &amp; Upload Evidence Files</h2>
+            <p class="text-[11px] text-zinc-500">Original files are saved safely with a digital lock (SHA-256) so nothing can be altered</p>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-600 text-[11px] font-semibold">Ready</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Left 6 Cols: Case Metadata Form -->
+        <div class="lg:col-span-6 space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-zinc-700 mb-1">FIR / 1930 Complaint Number</label>
+              <input id="newCaseId" type="text" value="SBIC-2026-0419" class="w-full px-3.5 py-2 rounded-xl bg-[#F8F9FA] border border-[#EAECEF] font-mono text-xs font-bold text-zinc-900 focus:outline-none focus:border-zinc-900 focus:bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-zinc-700 mb-1">Type of Crime</label>
+              <select id="newCaseCategory" class="w-full px-3.5 py-2 rounded-xl bg-[#F8F9FA] border border-[#EAECEF] text-xs font-semibold text-zinc-900 focus:outline-none focus:border-zinc-900 focus:bg-white">
+                <option value="Digital Arrest & UPI Money Fraud">Digital Arrest &amp; UPI Money Fraud</option>
+                <option value="Fake Trading App & Bank Receipt Fraud">Fake Trading App &amp; Bank Receipt Fraud</option>
+                <option value="SIM Card Fraud & Mobile IP Check">SIM Card Fraud &amp; Mobile IP Check</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-zinc-700 mb-1">Case Title / Short Summary</label>
+            <input id="newCaseTitle" type="text" value="₹45,000 UPI Fraud with Mule Account (PRM-2026-042)" class="w-full px-3.5 py-2 rounded-xl bg-[#F8F9FA] border border-[#EAECEF] text-xs font-medium text-zinc-900 focus:outline-none focus:border-zinc-900 focus:bg-white" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-zinc-700 mb-1">Where Files Came From (Seized Item)</label>
+              <input id="newCaseDevice" type="text" value="e-Sakshya Sealed Pen Drive #04" class="w-full px-3.5 py-2 rounded-xl bg-[#F8F9FA] border border-[#EAECEF] text-xs font-medium text-zinc-900 focus:outline-none focus:border-zinc-900 focus:bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-zinc-700 mb-1">Officer Keeping Original Files (Malkhana / Desk)</label>
+              <input id="newCaseCustodian" type="text" value="HC A. Verma (Cyber Helpdesk)" class="w-full px-3.5 py-2 rounded-xl bg-[#F8F9FA] border border-[#EAECEF] text-xs font-medium text-zinc-900 focus:outline-none focus:border-zinc-900 focus:bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 6 Cols: Multi-Modal File Dropzone & Launch -->
+        <div class="lg:col-span-6 flex flex-col justify-between gap-3">
+          <div onclick="document.getElementById('caseFileInput').click()" class="flex-1 rounded-2xl border-2 border-dashed border-zinc-300 hover:border-[#F25C2A] bg-[#F8F9FA] hover:bg-[#FFF2ED]/40 p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all">
+            <input id="caseFileInput" type="file" multiple onchange="onFilesPicked(this.files)" class="hidden" />
+            <div class="w-10 h-10 rounded-full bg-white shadow-xs border border-[#EAECEF] flex items-center justify-center text-[#F25C2A] mb-2">
+              <i data-lucide="file-up" class="w-5 h-5"></i>
+            </div>
+            <div class="text-xs font-bold text-zinc-900">Click here to choose case files from your PC</div>
+            <div class="text-[11px] text-zinc-500 mt-1">Payment Screenshots (.png/.jpg), Bank Statements (.csv), Mobile IP Logs (.csv), WhatsApp Chats (.txt), Call Recordings (.wav/.mp3), CCTV Videos (.mp4)</div>
+            <div id="selectedFilesBadge" class="mt-2.5 px-3 py-1 rounded-full bg-white border border-[#EAECEF] text-[11px] font-semibold text-zinc-700">
+              Sample Files Ready: 6 Practice Evidence Files
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] text-zinc-500 flex items-center gap-1.5">
+              <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-600"></i>
+              Automatic File Lock (SHA-256) &amp; Time Log
+            </span>
+            <button type="button" onclick="createNewCaseAndOpen()" class="px-5 py-2.5 rounded-full bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer">
+              <span>Save Files &amp; Open Case</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 3: FULL-SCREEN SELECTED CASE TRIAGE DASHBOARD                    -->
+  <!-- ===================================================================== -->
+  <div id="workbenchView" class="hidden w-full min-h-screen bg-[#F4F5F7] p-3 sm:p-5 lg:px-7 lg:py-5 flex flex-col justify-between gap-4 lg:gap-5">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <!-- Left: Brand Pill + Back to Cases Button -->
+      <div class="flex items-center gap-2">
+        <div onclick="goToCasesPage()" title="Back to Case List" class="flex items-center gap-2.5 bg-white px-3.5 py-2 rounded-full shadow-soft border border-[#EAECEF] cursor-pointer hover:border-zinc-400 transition-all">
+          <div class="w-8 h-8 rounded-full bg-[#F25C2A] flex items-center justify-center text-white shadow-sm">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+          </div>
+          <div class="flex items-baseline gap-1.5 pr-1">
+            <span class="font-bold text-[17px] tracking-tight text-zinc-900">Pramana</span>
+            <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-zinc-100 text-zinc-500">v2.6</span>
+          </div>
+        </div>
+
+        <button type="button" onclick="goToCasesPage()" class="px-3.5 py-2 rounded-full bg-white hover:bg-zinc-100 border border-[#EAECEF] shadow-soft text-xs font-bold text-zinc-800 flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-[#F25C2A]"></i>
+          <span>All Cases</span>
+        </button>
+      </div>
+
+      <!-- Center: Floating Pill Navigation Tabs -->
+      <nav aria-label="Main Menu" class="bg-white p-1.5 rounded-full shadow-soft border border-[#EAECEF] flex items-center gap-1 overflow-x-auto max-w-full">
+        <button data-tab="Overview" onclick="switchTab('Overview')" class="nav-pill active px-4 py-2 rounded-full text-xs font-semibold bg-[#18181B] text-white transition-all whitespace-nowrap cursor-pointer">
+          Overview
+        </button>
+        <button data-tab="Contradictions" onclick="switchTab('Contradictions')" class="nav-pill px-4 py-2 rounded-full text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+          Mismatches
+          <span id="navContradictionBadge" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-[#FFF2ED] text-[#F25C2A]">4</span>
+        </button>
+        <button data-tab="Evidence Vault" onclick="switchTab('Evidence Vault')" class="nav-pill px-4 py-2 rounded-full text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-all whitespace-nowrap cursor-pointer">
+          Original Files
+        </button>
+        <button data-tab="Timeline" onclick="switchTab('Timeline')" class="nav-pill px-4 py-2 rounded-full text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-all whitespace-nowrap cursor-pointer">
+          Time Order
+        </button>
+        <button data-tab="Benchmark" onclick="switchTab('Benchmark')" class="nav-pill px-4 py-2 rounded-full text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-all whitespace-nowrap cursor-pointer">
+          Why Pramana (Test)
+        </button>
+        <button data-tab="Read-Only Q&A" onclick="switchTab('Read-Only Q&A')" class="nav-pill px-4 py-2 rounded-full text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-all whitespace-nowrap cursor-pointer">
+          Ask Questions
+        </button>
+        <button data-tab="BSA Sec. 63" onclick="openExportModal()" class="nav-pill px-4 py-2 rounded-full text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-all whitespace-nowrap cursor-pointer">
+          Court Checklist
+        </button>
+      </nav>
+
+      <!-- Right: Status & Officer Profile -->
+      <div class="flex items-center gap-2.5">
+        <div class="bg-white p-1.5 rounded-full shadow-soft border border-[#EAECEF] flex items-center gap-1">
+          <button type="button" onclick="focusSearch()" title="Search numbers, names, or files" class="w-8 h-8 rounded-full hover:bg-zinc-100 flex items-center justify-center text-zinc-700 transition-colors cursor-pointer">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </button>
+          <button type="button" onclick="openReviewModal(0)" title="Items waiting for officer check" class="relative w-8 h-8 rounded-full hover:bg-zinc-100 flex items-center justify-center text-zinc-700 transition-colors cursor-pointer">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span id="bellDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#F25C2A]"></span>
+          </button>
+          <button type="button" onclick="showToast('Offline Mode Active — No case data leaves this computer')" title="Offline Safety Status" class="w-8 h-8 rounded-full hover:bg-zinc-100 flex items-center justify-center text-emerald-600 transition-colors cursor-pointer">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div onclick="goToCasesPage()" class="bg-white pl-2 pr-3.5 py-1.5 rounded-full shadow-soft border border-[#EAECEF] flex items-center gap-2.5 cursor-pointer hover:border-zinc-300">
+          <div id="workbenchOfficerInitials" class="w-8 h-8 rounded-full bg-zinc-900 text-white font-bold text-xs flex items-center justify-center">
+            RS
+          </div>
+          <div class="hidden sm:block leading-tight">
+            <div id="workbenchOfficerName" class="text-xs font-bold text-zinc-900 flex items-center gap-1">
+              SI R. Sharma
+              <i data-lucide="chevron-down" class="w-3 h-3 text-zinc-400"></i>
+            </div>
+            <div class="text-[11px] text-zinc-500 font-medium">Offline PC • Safe</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN BODY: LEFT VERTICAL ICON RAIL + RIGHT BENTO CONTENT -->
+    <div class="flex flex-1 gap-3 sm:gap-4 lg:gap-5 items-start">
+
+      <!-- LEFT VERTICAL ICON RAIL (3 White Capsules — Always Visible & Sticky) -->
+      <aside aria-label="Quick Tools" class="flex flex-col justify-between items-center w-[52px] shrink-0 sticky top-4 gap-3">
+        <!-- Top Capsule: Laptop vs Station Server Toggle -->
+        <div class="bg-white p-1.5 rounded-full shadow-soft border border-[#EAECEF] flex flex-col items-center gap-1.5">
+          <button id="modeLaptopBtn" type="button" onclick="setComputeMode('laptop')" title="Single Offline Laptop Mode" class="w-9 h-9 rounded-full bg-zinc-100 text-zinc-900 flex items-center justify-center transition-all cursor-pointer">
+            <i data-lucide="laptop" class="w-4 h-4"></i>
+          </button>
+          <button id="modeStationBtn" type="button" onclick="setComputeMode('station')" title="Police Station Wi-Fi Server Mode (Audio, CCTV & Q&A)" class="w-9 h-9 rounded-full text-zinc-400 hover:text-zinc-800 hover:bg-zinc-50 flex items-center justify-center transition-all cursor-pointer">
+            <i data-lucide="server" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Middle Capsule: Primary Views -->
+        <div class="bg-white p-1.5 rounded-full shadow-soft border border-[#EAECEF] flex flex-col items-center gap-1.5">
+          <button data-rail="Overview" type="button" onclick="switchTab('Overview')" title="Case Overview" class="rail-btn w-9 h-9 rounded-full bg-[#18181B] text-white flex items-center justify-center shadow-xs transition-all cursor-pointer">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          </button>
+          <button data-rail="Timeline" type="button" onclick="switchTab('Timeline')" title="Time Order Check" class="rail-btn w-9 h-9 rounded-full text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 flex items-center justify-center transition-all cursor-pointer">
+            <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+          </button>
+          <button data-rail="Inspect" type="button" onclick="openReviewModal(0)" title="Check Original File First" class="rail-btn w-9 h-9 rounded-full text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 flex items-center justify-center transition-all cursor-pointer">
+            <i data-lucide="eye" class="w-4 h-4"></i>
+          </button>
+          <button data-rail="Evidence Vault" type="button" onclick="switchTab('Evidence Vault')" title="Original Locked Files" class="rail-btn w-9 h-9 rounded-full text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 flex items-center justify-center transition-all cursor-pointer">
+            <i data-lucide="file-check-2" class="w-4 h-4"></i>
+          </button>
+          <button data-rail="Benchmark" type="button" onclick="switchTab('Benchmark')" title="Synthetic Test Comparison (Scene 3 & 5)" class="rail-btn w-9 h-9 rounded-full text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 flex items-center justify-center transition-all cursor-pointer">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          </button>
+          <button data-rail="Read-Only Q&A" type="button" onclick="switchTab('Read-Only Q&A')" title="Ask Questions About Verified Facts" class="rail-btn w-9 h-9 rounded-full text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 flex items-center justify-center transition-all cursor-pointer">
+            <i data-lucide="message-square-quote" class="w-4 h-4"></i>
+          </button>
+          <button data-rail="BSA Sec. 63" type="button" onclick="openExportModal()" title="Download Court Folder" class="rail-btn w-9 h-9 rounded-full text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 flex items-center justify-center transition-all cursor-pointer">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Bottom Capsule: Help & Switch Case -->
+        <div class="bg-white p-1.5 rounded-full shadow-soft border border-[#EAECEF] flex flex-col items-center gap-1.5">
+          <button type="button" onclick="showToast('All original files are safe and unchanged (SHA-256 verified)')" title="Check File Safety" class="w-9 h-9 rounded-full text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 flex items-center justify-center transition-all cursor-pointer">
+            <i data-lucide="help-circle" class="w-4 h-4"></i>
+          </button>
+          <button type="button" onclick="goToCasesPage()" title="Change Case" class="w-9 h-9 rounded-full text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 flex items-center justify-center transition-all cursor-pointer">
+            <i data-lucide="folder-open" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </aside>
+
+      <!-- RIGHT MAIN WORKSPACE -->
+      <main class="flex-1 flex flex-col gap-4 lg:gap-5 min-w-0">
+
+        <!-- GREETING & ACTIVE CASE HEADER ROW -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-2 px-0.5">
+          <div>
+            <h1 id="workbenchGreetingTitle" class="text-xl sm:text-2xl lg:text-[26px] font-bold tracking-tight text-zinc-900 leading-tight">
+              Good morning, SI R. Sharma
+            </h1>
+            <p class="text-xs sm:text-[13px] text-zinc-500 mt-0.5">
+              Case <span id="activeCaseIdLabel" class="font-bold text-zinc-900">PRM-2026-042</span> (<span id="activeCaseTitleLabel">₹45,000 UPI Fraud with Mule Account • 100% Synthetic</span>) — Check original files, verify mismatches, and prepare court files.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="modeBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#EAECEF] shadow-2xs text-xs font-semibold text-zinc-700 whitespace-nowrap">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              Airplane Mode • Safe
+            </span>
+            <button type="button" onclick="ingestNewSyntheticExhibit()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-zinc-900 hover:text-white border border-[#EAECEF] shadow-2xs text-xs font-semibold text-zinc-800 transition-all cursor-pointer whitespace-nowrap">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              Add New File
+            </button>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- OVERVIEW TAB BENTO GRID                                         -->
+        <!-- =============================================================== -->
+        <div id="overviewGrid" class="flex flex-col gap-4 lg:gap-5">
+
+          <!-- TOP BENTO ROW (3 Equal Columns) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
+
+            <!-- COLUMN 1: EXHIBIT VAULT & SOURCES -->
+            <section class="lg:col-span-4 bg-white rounded-[24px] p-5 shadow-soft border border-[#EAECEF] flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-zinc-500">Synthetic Test Dataset</span>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F4F5F7] text-[11px] font-bold text-zinc-800 whitespace-nowrap shrink-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    SHA-256 Locked
+                  </span>
+                </div>
+
+                <div class="mt-2 flex items-baseline gap-2.5 flex-wrap">
+                  <span id="totalFilesText" class="text-2xl xl:text-[26px] font-extrabold tracking-tight text-zinc-900 whitespace-nowrap">60 Receipts</span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold whitespace-nowrap">
+                    240 Ledger Rows
+                  </span>
+                </div>
+
+                <!-- Two Pill Action Buttons -->
+                <div class="grid grid-cols-2 gap-2.5 mt-4">
+                  <button type="button" onclick="openReviewModal(0)" class="py-2.5 px-3 rounded-full bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer whitespace-nowrap">
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                    <span>Check File</span>
+                  </button>
+                  <button id="exportActionBtn" type="button" onclick="openExportModal()" class="py-2.5 px-3 rounded-full bg-[#F4F5F7] hover:bg-zinc-200/80 text-zinc-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap">
+                    <i data-lucide="lock" id="exportBtnIcon" class="w-3.5 h-3.5 text-[#F25C2A]"></i>
+                    <span id="exportBtnLabel">Download (4 Left)</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Sources Sub-cards -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-zinc-800">Case Files <span class="font-normal text-zinc-400">| 100% Synthetic</span></span>
+                  <button type="button" onclick="switchTab('Evidence Vault')" class="text-[11px] font-semibold text-[#F25C2A] hover:underline cursor-pointer">Hash List →</button>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div onclick="filterQueue('RECEIPT')" class="p-2.5 rounded-2xl bg-[#F8F9FA] hover:bg-[#FFF2ED]/60 border border-[#EAECEF] cursor-pointer transition-all min-w-0">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-[10px] font-bold text-zinc-700 truncate">Screenshots</span>
+                      <i data-lucide="scan-line" class="w-3 h-3 text-zinc-400 shrink-0"></i>
+                    </div>
+                    <div class="text-xs font-extrabold text-zinc-900">60 imgs</div>
+                    <div class="text-[10px] text-zinc-400 truncate">48 Real • 12 Bad</div>
+                    <div class="text-[10px] font-bold text-emerald-600 mt-1">0 False Flags</div>
+                  </div>
+
+                  <div onclick="filterQueue('LEDGER')" class="p-2.5 rounded-2xl bg-[#F8F9FA] hover:bg-[#FFF2ED]/60 border border-[#EAECEF] cursor-pointer transition-all min-w-0">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-[10px] font-bold text-zinc-700 truncate">Bank CSV</span>
+                      <i data-lucide="landmark" class="w-3 h-3 text-zinc-400 shrink-0"></i>
+                    </div>
+                    <div class="text-xs font-extrabold text-zinc-900">240 rows</div>
+                    <div class="text-[10px] text-zinc-400 truncate">Mule Ledger</div>
+                    <div class="text-[10px] font-bold text-emerald-600 mt-1">Checked</div>
+                  </div>
+
+                  <div onclick="filterQueue('IPDR')" class="p-2.5 rounded-2xl bg-[#F8F9FA] hover:bg-[#FFF2ED]/60 border border-[#EAECEF] cursor-pointer transition-all min-w-0">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-[10px] font-bold text-zinc-700 truncate">Telecom IP</span>
+                      <i data-lucide="radio" class="w-3 h-3 text-zinc-400 shrink-0"></i>
+                    </div>
+                    <div class="text-xs font-extrabold text-zinc-900">12.8 → 1</div>
+                    <div class="text-[10px] text-zinc-400 truncate">With Port</div>
+                    <div class="text-[10px] font-bold text-[#F25C2A] mt-1">CGNAT Gate</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- COLUMN 2: 2x2 CASE SUMMARY MATRIX -->
+            <section class="lg:col-span-4 bg-white rounded-[24px] p-5 shadow-soft border border-[#EAECEF] grid grid-cols-2 gap-3">
+              <!-- Card 1: Scenario A Ledger Mismatch -->
+              <div onclick="filterQueue('CONTRADICTED')" class="rounded-[20px] bg-[#F25C2A] text-white p-4 flex flex-col justify-between cursor-pointer hover:brightness-105 transition-all shadow-xs min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-semibold text-white/95 truncate">Scenario A</span>
+                  <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-white"></i>
+                  </div>
+                </div>
+                <div class="my-1.5">
+                  <div id="kpiContradictions" class="text-xl xl:text-2xl font-extrabold tracking-tight">₹45k vs ₹5k</div>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold whitespace-nowrap">Contradicted</span>
+                  <span class="text-[11px] text-white/90 truncate">Ledger mismatch</span>
+                </div>
+              </div>
+
+              <!-- Card 2: Scenario B 8 vs B OCR Misread -->
+              <div onclick="filterQueue('NEAR_MATCH')" class="rounded-[20px] bg-[#F8F9FA] hover:bg-zinc-100/80 border border-[#EAECEF] p-4 flex flex-col justify-between cursor-pointer transition-all min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-semibold text-zinc-600 truncate">Scenario B</span>
+                  <div class="w-7 h-7 rounded-full bg-white border border-zinc-200/80 flex items-center justify-center text-zinc-700 shrink-0">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  </div>
+                </div>
+                <div class="my-1.5">
+                  <div id="kpiNearMatch" class="text-xl xl:text-2xl font-extrabold tracking-tight text-zinc-900">8 vs B</div>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold whitespace-nowrap">Not Forged</span>
+                  <span class="text-[11px] text-zinc-500 truncate">Verify digit</span>
+                </div>
+              </div>
+
+              <!-- Card 3: Genuine Receipts Protected -->
+              <div onclick="filterQueue('CORROBORATED')" class="rounded-[20px] bg-[#F8F9FA] hover:bg-zinc-100/80 border border-[#EAECEF] p-4 flex flex-col justify-between cursor-pointer transition-all min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-semibold text-zinc-600 truncate">False Accused</span>
+                  <div class="w-7 h-7 rounded-full bg-white border border-zinc-200/80 flex items-center justify-center text-zinc-700 shrink-0">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                  </div>
+                </div>
+                <div class="my-1.5">
+                  <div id="kpiCorroborated" class="text-xl xl:text-2xl font-extrabold tracking-tight text-zinc-900">0 of 48</div>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold whitespace-nowrap">vs 10/48</span>
+                  <span class="text-[11px] text-zinc-500 truncate">Victim protected</span>
+                </div>
+              </div>
+
+              <!-- Card 4: Telecom CGNAT Narrowing -->
+              <div onclick="filterQueue('CGNAT_BLOCKED')" class="rounded-[20px] bg-[#F8F9FA] hover:bg-zinc-100/80 border border-[#EAECEF] p-4 flex flex-col justify-between cursor-pointer transition-all min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-semibold text-zinc-600 truncate">CGNAT IP</span>
+                  <div class="w-7 h-7 rounded-full bg-white border border-zinc-200/80 flex items-center justify-center text-zinc-700 shrink-0">
+                    <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+                  </div>
+                </div>
+                <div class="my-1.5">
+                  <div id="kpiCgnat" class="text-xl xl:text-2xl font-extrabold tracking-tight text-zinc-900">12.8 → 1</div>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold whitespace-nowrap">Port Gate</span>
+                  <span class="text-[11px] text-zinc-500 truncate">Blocked if null</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- COLUMN 3: CASE CHECK SPEED -->
+            <section class="lg:col-span-4 bg-white rounded-[24px] p-5 shadow-soft border border-[#EAECEF] flex flex-col justify-between">
+              <div>
+                <h2 class="text-[15px] font-bold text-zinc-900 leading-snug">File Checking Progress</h2>
+                <p class="text-[11px] text-zinc-500 mt-0.5">Clues found vs. verified by officer across file batches</p>
+
+                <div class="flex items-center justify-between mt-3">
+                  <span class="text-[11px] font-semibold text-zinc-600">Batch Summary</span>
+                  <div class="flex items-center gap-3 text-[11px] font-semibold text-zinc-700">
+                    <span class="flex items-center gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-xs bg-[#F25C2A] inline-block"></span>
+                      Needs Check
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-xs bg-[#18181B] inline-block"></span>
+                      Verified
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-3 pt-1">
+                <div id="velocityChartBars" class="grid grid-cols-8 gap-2 items-end h-[145px] px-1">
+                  <!-- Rendered via JS -->
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- BOTTOM BENTO ROW -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
+
+            <!-- LEFT STACK (4 Cols): Officer Check Progress + Two Inspection Cards -->
+            <div class="lg:col-span-4 flex flex-col gap-4 lg:gap-5">
+
+              <!-- Officer Check Progress Card -->
+              <section class="bg-white rounded-[24px] p-5 shadow-soft border border-[#EAECEF]">
+                <div class="flex items-center justify-between mb-2">
+                  <h2 class="text-sm font-bold text-zinc-900">Officer Check Progress</h2>
+                  <span id="reviewGateBadge" class="text-[11px] font-bold text-[#F25C2A] whitespace-nowrap">4 Left</span>
+                </div>
+
+                <div class="w-full h-3 rounded-full bg-striped-track overflow-hidden p-0.5">
+                  <div id="reviewProgressFill" class="h-full rounded-full bg-striped-orange transition-all duration-500" style="width: 78%;"></div>
+                </div>
+
+                <div class="flex items-center justify-between mt-2.5 text-xs">
+                  <span><strong id="verifiedCountText" class="font-extrabold text-zinc-900">34</strong> <span class="text-zinc-500">items checked out of</span></span>
+                  <span id="totalClaimsText" class="font-bold text-zinc-900 whitespace-nowrap">38 Items</span>
+                </div>
+
+                <!-- Live Officer Decisions Count -->
+                <div class="mt-3 pt-2.5 border-t border-zinc-100 grid grid-cols-3 gap-2 text-center">
+                  <div class="rounded-xl bg-[#F8F9FA] py-1.5 px-2">
+                    <div id="statVerifiedCount" class="text-xs font-extrabold text-emerald-700">1</div>
+                    <div class="text-[10px] text-zinc-500">Confirmed</div>
+                  </div>
+                  <div class="rounded-xl bg-[#F8F9FA] py-1.5 px-2">
+                    <div id="statCorrectedCount" class="text-xs font-extrabold text-amber-700">0</div>
+                    <div class="text-[10px] text-zinc-500">Fixed by Officer</div>
+                  </div>
+                  <div class="rounded-xl bg-[#F8F9FA] py-1.5 px-2">
+                    <div id="statRejectedCount" class="text-xs font-extrabold text-rose-700">0</div>
+                    <div class="text-[10px] text-zinc-500">Rejected</div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Look First, AI Second Dual Inspection Cards -->
+              <section class="bg-white rounded-[24px] p-5 shadow-soft border border-[#EAECEF] flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <i data-lucide="eye" class="w-4 h-4 text-zinc-800 shrink-0"></i>
+                    <h2 class="text-sm font-bold text-zinc-900 truncate">Look First, AI Second</h2>
+                  </div>
+                  <button type="button" onclick="openReviewModal(0)" class="px-3 py-1 rounded-full bg-[#F4F5F7] hover:bg-zinc-200 text-xs font-semibold text-zinc-800 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+                    + Check Next
+                  </button>
+                </div>
+
+                <p class="text-[11px] text-zinc-500 leading-relaxed">
+                  Officer inspects the raw receipt first with zero overlay, logs what they see, and only then unlocks the AI box and ledger row.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <!-- Dark Charcoal Card: Step 1 Raw Receipt First -->
+                  <div onclick="openReviewModal(0)" class="rounded-[20px] bg-[#18181B] text-white p-3.5 flex flex-col justify-between min-h-[136px] cursor-pointer hover:translate-y-[-2px] transition-all relative overflow-hidden">
+                    <div class="flex items-center justify-between gap-1.5">
+                      <span class="px-2.5 py-0.5 rounded-full bg-white text-zinc-900 text-[10px] font-extrabold whitespace-nowrap">Step 1: Raw</span>
+                      <span class="text-[10px] font-mono text-zinc-400 whitespace-nowrap">AI: HIDDEN</span>
+                    </div>
+                    <div class="my-2">
+                      <div class="text-[11px] text-zinc-400 truncate">upi_receipt_02.png</div>
+                      <div class="font-mono text-xs font-bold tracking-wider mt-1 text-white">RRN 63401928471B</div>
+                    </div>
+                    <div class="flex items-center justify-between text-[10px] text-zinc-400 border-t border-white/10 pt-2 gap-1">
+                      <span class="whitespace-nowrap">AMT: ₹45,000</span>
+                      <span class="text-emerald-400 font-bold whitespace-nowrap">Look First →</span>
+                    </div>
+                  </div>
+
+                  <!-- Burnt Orange Card: Scenario B 8 vs B Highlight -->
+                  <div onclick="openReviewModal(0)" class="rounded-[20px] bg-gradient-to-br from-[#F25C2A] to-[#D9481A] text-white p-3.5 flex flex-col justify-between min-h-[136px] cursor-pointer hover:translate-y-[-2px] transition-all relative overflow-hidden">
+                    <div class="flex items-center justify-between gap-1.5">
+                      <span class="px-2.5 py-0.5 rounded-full bg-white text-[#F25C2A] text-[10px] font-extrabold whitespace-nowrap">Scenario B</span>
+                      <span class="text-[10px] font-mono text-white/80 whitespace-nowrap">8 vs B</span>
+                    </div>
+                    <div class="my-2">
+                      <div class="text-[11px] text-white/85 truncate">mule_account_ledger_03.csv</div>
+                      <div class="font-mono text-xs font-bold tracking-wider mt-1">Possible OCR Misread</div>
+                    </div>
+                    <div class="flex items-center justify-between text-[10px] text-white/90 border-t border-white/20 pt-2 gap-1">
+                      <span class="whitespace-nowrap">ROW #42: ₹45,000</span>
+                      <span class="font-bold underline whitespace-nowrap">Verify Digit →</span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <!-- RIGHT WIDE TABLE (8 Cols): Mismatches & Items to Check -->
+            <section class="lg:col-span-8 bg-white rounded-[24px] p-5 shadow-soft border border-[#EAECEF] flex flex-col justify-between min-w-0">
+              <div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                  <div>
+                    <h2 class="text-base font-bold text-zinc-900">Mismatches &amp; Items to Check</h2>
+                    <p class="text-xs text-zinc-500">Click any line below to see the original file first, then compare it with bank or telecom records</p>
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    <div class="relative flex-1 sm:w-52">
+                      <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                      <input id="queueSearchInput" type="text" oninput="renderQueueTable()" placeholder="Search RRN, IP, file..." class="w-full pl-8 pr-3 py-1.5 rounded-full bg-[#F8F9FA] border border-[#EAECEF] text-xs text-zinc-800 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 focus:bg-white transition-all" />
+                    </div>
+                    <button type="button" onclick="cycleQueueFilter()" class="px-3.5 py-1.5 rounded-full bg-[#F8F9FA] hover:bg-zinc-100 border border-[#EAECEF] text-xs font-semibold text-zinc-700 flex items-center gap-1.5 shrink-0 cursor-pointer whitespace-nowrap">
+                      <span id="filterBtnText">Show: All</span>
+                      <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Clean Borderless Table -->
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-[#F8F9FA] text-[11px] font-semibold text-zinc-500 border-b border-[#EAECEF]">
+                        <th class="py-2.5 pl-3.5 pr-2 rounded-l-xl w-8">
+                          <span class="w-3.5 h-3.5 rounded-xs border border-zinc-300 inline-block"></span>
+                        </th>
+                        <th class="py-2.5 px-3">Item No.</th>
+                        <th class="py-2.5 px-3">File &amp; Details Found</th>
+                        <th class="py-2.5 px-3">Check Result</th>
+                        <th class="py-2.5 px-3">Officer Status</th>
+                        <th class="py-2.5 px-3">Time (IST)</th>
+                        <th class="py-2.5 pl-2 pr-3.5 rounded-r-xl text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="queueTableBody" class="divide-y divide-zinc-100 text-xs">
+                      <!-- Rendered via JS -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Footer Legend -->
+              <div class="mt-4 pt-3 border-t border-zinc-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500">
+                <span>Safe Rule: Newer UPI RRN numbers do not show dates, so the system never guesses dates from them</span>
+                <span class="font-semibold text-zinc-700">Court download stays locked until officer checks all flagged items</span>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- WHY PRAMANA (SYNTHETIC TEST BENCHMARK - SCENE 3 & 5) TAB VIEW   -->
+        <!-- =============================================================== -->
+        <div id="benchmarkView" class="hidden flex-col gap-4 lg:gap-5">
+          <!-- Scene 1 & 2 Context Banner -->
+          <section class="bg-[#18181B] text-white rounded-[24px] p-5 sm:p-6 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#F25C2A] text-white text-[11px] font-bold">Synthetic Test Results (Case PRM-2026-042)</span>
+              <h2 class="text-lg sm:text-xl font-bold mt-2">Why Existing Workflows Break Before Court</h2>
+              <p class="text-xs text-zinc-300 mt-1 max-w-2xl">
+                Karnataka registered over <strong>85,000 IT Act cases</strong> (2020–July 2025) with only <strong>204 convictions (0.23%)</strong>. Across India, <strong>24.03 lakh</strong> financial-fraud complaints hit <strong>35 core forensic labs</strong>. In our synthetic test (60 receipts, 240 ledger rows, simulated OCR rules), Pramana eliminates false "forged" flags on genuine victims.
+              </p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 shrink-0">
+              <div class="p-3.5 rounded-2xl bg-white/10 text-center">
+                <div class="text-2xl font-extrabold text-[#F25C2A]">0 of 48</div>
+                <div class="text-[11px] text-zinc-300 mt-0.5">Genuine Receipts Wrongly Accused</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-white/10 text-center">
+                <div class="text-2xl font-extrabold text-emerald-400">12.8 → 1</div>
+                <div class="text-[11px] text-zinc-300 mt-0.5">Subscribers After Adding Source Port</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Scene 3: Three-Column Comparison (Manual Officer vs Exact-Match OCR vs Cloud AI Chatbot) -->
+          <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white rounded-[24px] p-5 shadow-soft border border-[#EAECEF]">
+              <span class="px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-700 text-[11px] font-bold">1. Manual Officer</span>
+              <h3 class="text-sm font-bold text-zinc-900 mt-2.5">Zoom, Read 12 Digits, Ctrl+F</h3>
+              <p class="text-xs text-zinc-600 mt-1.5 leading-relaxed">
+                Works for one receipt, but breaks down when checking <strong>60 receipts against 240 bank ledger rows</strong> under station workload.
+              </p>
+            </div>
+
+            <div class="bg-white rounded-[24px] p-5 shadow-soft border border-rose-200">
+              <span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[11px] font-bold">2. Exact-Match OCR Tool</span>
+              <h3 class="text-sm font-bold text-zinc-900 mt-2.5">1-Character Misread = "Forged"</h3>
+              <p class="text-xs text-zinc-600 mt-1.5 leading-relaxed">
+                When <span class="font-mono font-bold">8</span> is misread as <span class="font-mono font-bold">B</span>, exact match fails and labels a real receipt fake. In our synthetic test, it <strong>wrongly accused 10 of 48 genuine receipts</strong>.
+              </p>
+            </div>
+
+            <div class="bg-white rounded-[24px] p-5 shadow-soft border border-amber-200">
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-bold">3. Cloud AI Chatbot</span>
+              <h3 class="text-sm font-bold text-zinc-900 mt-2.5">Unsafe Uploads &amp; Hallucinations</h3>
+              <p class="text-xs text-zinc-600 mt-1.5 leading-relaxed">
+                Officers cannot upload evidence to public cloud AI, and hallucinated answers were explicitly rejected by the <strong>Supreme Court in September 2026</strong>.
+              </p>
+            </div>
+          </section>
+
+          <!-- Scene 5: Synthetic Test Metrics Summary Table -->
+          <section class="bg-white rounded-[24px] p-5 shadow-soft border border-[#EAECEF]">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-bold text-zinc-900">Synthetic Test Benchmark Numbers (60 Receipts • 240 Ledger Rows)</h3>
+              <span class="text-[11px] font-semibold text-zinc-500">Note: Simulated OCR rules test — repeated on live OCR pipeline at finale</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+              <div class="p-3.5 rounded-2xl bg-[#F8F9FA] border border-[#EAECEF]">
+                <div class="text-zinc-500">Genuine Receipts Accused</div>
+                <div class="text-lg font-extrabold text-emerald-700 mt-1">0 of 48 <span class="text-xs font-normal text-zinc-500">(vs 10/48 exact)</span></div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-[#F8F9FA] border border-[#EAECEF]">
+                <div class="text-zinc-500">Non-Genuine Passed Silently</div>
+                <div class="text-lg font-extrabold text-zinc-900 mt-1">0 of 12 <span class="text-xs font-normal text-zinc-500">(100% caught)</span></div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-[#F8F9FA] border border-[#EAECEF]">
+                <div class="text-zinc-500">Routed to Human Review</div>
+                <div class="text-lg font-extrabold text-[#F25C2A] mt-1">23.3% <span class="text-xs font-normal text-zinc-500">(by design)</span></div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-[#F8F9FA] border border-[#EAECEF]">
+                <div class="text-zinc-500">CGNAT Subscriber Narrowing</div>
+                <div class="text-lg font-extrabold text-zinc-900 mt-1">12.8 → 1 <span class="text-xs font-normal text-zinc-500">(with source port)</span></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- ORIGINAL FILES (SHA-256 VAULT) TAB VIEW                         -->
+        <!-- =============================================================== -->
+        <div id="vaultView" class="hidden flex-col gap-4 lg:gap-5">
+          <section class="bg-white rounded-[24px] p-5 shadow-soft border border-[#EAECEF]">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-base font-bold text-zinc-900">Original Locked Files (SHA-256 Vault)</h2>
+                <p class="text-xs text-zinc-500">Every file is copied read-only and given a unique SHA-256 fingerprint on first read.</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">All Hashes Verified</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-[#F8F9FA] text-[11px] font-semibold text-zinc-500 border-b border-[#EAECEF]">
+                    <th class="py-2.5 px-3">File Name</th>
+                    <th class="py-2.5 px-3">File Type</th>
+                    <th class="py-2.5 px-3">SHA-256 Fingerprint</th>
+                    <th class="py-2.5 px-3">Safety Note</th>
+                    <th class="py-2.5 px-3">Intake Time (IST)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-zinc-100">
+                  <tr>
+                    <td class="py-3 px-3 font-bold text-zinc-900">upi_receipt_01.png</td>
+                    <td class="py-3 px-3">Screenshot</td>
+                    <td class="py-3 px-3 font-mono text-[11px] text-zinc-600">e3b0c44298fc1c14...9a41b8</td>
+                    <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-semibold">WhatsApp Compressed</span></td>
+                    <td class="py-3 px-3 text-zinc-500">06 Dec 2026 09:30 IST</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-3 font-bold text-zinc-900">upi_receipt_02.png</td>
+                    <td class="py-3 px-3">Screenshot</td>
+                    <td class="py-3 px-3 font-mono text-[11px] text-zinc-600">8f434346648f6b96...02d91c</td>
+                    <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">Original Intact</span></td>
+                    <td class="py-3 px-3 text-zinc-500">06 Dec 2026 09:31 IST</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-3 font-bold text-zinc-900">mule_account_ledger_03.csv</td>
+                    <td class="py-3 px-3">Bank CSV (240 rows)</td>
+                    <td class="py-3 px-3 font-mono text-[11px] text-zinc-600">4b227777d4dd1fc6...71e40f</td>
+                    <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">Bank Signed CSV</span></td>
+                    <td class="py-3 px-3 text-zinc-500">06 Dec 2026 09:32 IST</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-3 font-bold text-zinc-900">ipdr_session_04.csv</td>
+                    <td class="py-3 px-3">Telecom IP Log</td>
+                    <td class="py-3 px-3 font-mono text-[11px] text-zinc-600">7902699be42c8a8e...33c812</td>
+                    <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[11px] font-semibold">Missing Source Port</span></td>
+                    <td class="py-3 px-3 text-zinc-500">06 Dec 2026 09:33 IST</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-3 font-bold text-zinc-900">chat_export_01.txt</td>
+                    <td class="py-3 px-3">Hinglish Chat</td>
+                    <td class="py-3 px-3 font-mono text-[11px] text-zinc-600">2c26b46b68ffc68f...55a901</td>
+                    <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">UTF-8 Verified</span></td>
+                    <td class="py-3 px-3 text-zinc-500">06 Dec 2026 09:34 IST</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- TIME ORDER (INTERVAL BOUNDS) TAB VIEW                           -->
+        <!-- =============================================================== -->
+        <div id="timelineView" class="hidden flex-col gap-4 lg:gap-5">
+          <section class="bg-white rounded-[24px] p-5 shadow-soft border border-[#EAECEF] space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-zinc-900">Event Time Order (With Clock Uncertainty Windows)</h2>
+                <p class="text-xs text-zinc-500">When device clocks or CCTV DVRs drift, Pramana shows a time range instead of guessing an exact order.</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-[11px] font-bold">1 Overlapping Window Flagged</span>
+            </div>
+
+            <div class="space-y-3 text-xs">
+              <div class="p-4 rounded-2xl bg-[#F8F9FA] border border-[#EAECEF] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span class="font-mono font-bold text-zinc-900">09:40:00 – 09:40:30 IST</span>
+                  <div class="font-bold text-zinc-800 mt-0.5">1. Scammer sends UPI ID in Hinglish chat (chat_export_01.txt)</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[11px] self-start">Exact Phone Time</span>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-[#FFF2ED]/60 border border-[#F25C2A]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span class="font-mono font-bold text-[#F25C2A]">09:42:00 – 09:51:30 IST (Overlapping Window)</span>
+                  <div class="font-bold text-zinc-900 mt-0.5">2. UPI Transfer Screenshot &amp; Telecom IP Session Overlap</div>
+                  <div class="text-[11px] text-zinc-600">Bank server log and TSP IPDR window overlap — flagged for officer check rather than forced linear order.</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-[#F25C2A] text-white font-bold text-[11px] self-start">Needs Officer Check</span>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-[#F8F9FA] border border-[#EAECEF] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span class="font-mono font-bold text-zinc-900">10:11:00 – 10:19:00 IST (DVR Clock Drift ±4 min)</span>
+                  <div class="font-bold text-zinc-800 mt-0.5">3. ATM CCTV Clip (atm_cctv_06.mp4)</div>
+                  <div class="text-[11px] text-zinc-500">CCTV DVR clock is uncalibrated (±4 min uncertainty interval applied).</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-[11px] self-start">DVR Clock Drift</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- ASK QUESTIONS (READ-ONLY Q&A) TAB VIEW                          -->
+        <!-- =============================================================== -->
+        <div id="qaView" class="hidden flex-col gap-4 lg:gap-5">
+          <section class="bg-white rounded-[24px] p-5 shadow-soft border border-[#EAECEF] flex flex-col gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-zinc-900">Ask Questions About Verified Case Facts</h2>
+                <p class="text-xs text-zinc-500">Answers ONLY from items already confirmed by an officer. It refuses to guess on unverified CCTV or voice clips.</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-zinc-900 text-white text-[11px] font-bold">No Guessing Rule Active</span>
+            </div>
+
+            <div id="qaOutputBox" class="p-4 rounded-2xl bg-[#F8F9FA] border border-[#EAECEF] space-y-2 text-xs">
+              <div class="font-bold text-zinc-800">Example Question: "Which UPI reference numbers are confirmed in the bank statement?"</div>
+              <p class="text-zinc-700 leading-relaxed">
+                Confirmed in bank records: <strong>RRN 634019284772 (₹45,000)</strong> is present in <span class="font-mono bg-white px-1.5 py-0.5 rounded border">axis_ledger_dec2026.csv (Line #42)</span>. Item <span class="font-mono bg-white px-1.5 py-0.5 rounded border">CLM-101</span> (<span class="font-mono">634019284712</span>) is still waiting for officer check due to a 1-digit difference.
+              </p>
+            </div>
+
+            <div class="flex gap-2">
+              <input id="qaInput" type="text" placeholder="Type a simple question (e.g., Is the CCTV face match confirmed?)" class="flex-1 px-4 py-2.5 rounded-full bg-[#F8F9FA] border border-[#EAECEF] text-xs focus:outline-none focus:border-zinc-900" />
+              <button type="button" onclick="runReadOnlyQa()" class="px-5 py-2.5 rounded-full bg-[#18181B] text-white text-xs font-bold hover:bg-zinc-800 cursor-pointer">Ask Question</button>
+            </div>
+          </section>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: SELECTIVE "LOOK FIRST, AI SECOND" MEDIA-AWARE INSPECTOR      -->
+  <!-- ===================================================================== -->
+  <div id="reviewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-[28px] max-w-3xl w-full p-6 shadow-float border border-[#EAECEF] animate-in max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4 pb-4 border-b border-zinc-100">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#FFF2ED] text-[#F25C2A] text-[11px] font-bold">Look First, AI Second</span>
+            <span id="modalClaimId" class="text-xs font-mono font-semibold text-zinc-400">CLM-101</span>
+          </div>
+          <h3 id="modalTitle" class="text-lg font-bold text-zinc-900 mt-1">Check Original File First</h3>
+          <p class="text-xs text-zinc-500">Step 1: Look at the original file yourself and pick what you see before revealing the computer's findings.</p>
+        </div>
+        <button type="button" onclick="closeReviewModal()" class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-zinc-600 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 my-5">
+        <!-- Left: Media-Aware Artifact Preview -->
+        <div class="rounded-2xl bg-[#F8F9FA] border border-[#EAECEF] p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-[11px] font-semibold text-zinc-500 mb-2">
+            <span id="modalSourceName">upi_receipt_01.png</span>
+            <span id="modalMaskState" class="text-zinc-900 font-bold">AI Marks: HIDDEN</span>
+          </div>
+
+          <div id="modalMediaPreviewContainer" class="my-auto">
+            <!-- Populated dynamically for Receipt, Audio, CCTV Video, or IPDR -->
+          </div>
+        </div>
+
+        <!-- Right: Two-Step Human Verification Gate -->
+        <div class="flex flex-col justify-between gap-4">
+          <div class="p-3.5 rounded-2xl bg-[#F8F9FA] border border-[#EAECEF]">
+            <div class="text-xs font-bold text-zinc-900 mb-2">Step 1: What do you see in this original file? (Required)</div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="selectInitialCheck('Looks Real', this)" class="init-check-btn py-2 px-2 rounded-xl border border-zinc-200 bg-white text-[11px] font-semibold text-zinc-700 hover:border-zinc-900 cursor-pointer">
+                Looks Real
+              </button>
+              <button type="button" onclick="selectInitialCheck('Suspicious', this)" class="init-check-btn py-2 px-2 rounded-xl border border-zinc-200 bg-white text-[11px] font-semibold text-zinc-700 hover:border-zinc-900 cursor-pointer">
+                Suspicious
+              </button>
+              <button type="button" onclick="selectInitialCheck('Not Clear', this)" class="init-check-btn py-2 px-2 rounded-xl border border-zinc-200 bg-white text-[11px] font-semibold text-zinc-700 hover:border-zinc-900 cursor-pointer">
+                Not Clear
+              </button>
+            </div>
+            <button id="unmaskAiBtn" type="button" disabled onclick="unmaskAiEvidence()" class="w-full mt-3 py-2.5 rounded-full bg-zinc-200 text-zinc-400 text-xs font-bold transition-all cursor-not-allowed">
+              Pick Your Observation Above to Show AI &amp; Bank Check
+            </button>
+          </div>
+
+          <div id="aiComparisonPanel" class="hidden p-3.5 rounded-2xl bg-[#FFF2ED]/60 border border-[#F25C2A]/30 space-y-2">
+            <div class="flex items-center justify-between">
+              <span id="modalAiPanelTitle" class="text-xs font-bold text-[#F25C2A]">Bank Statement &amp; Text Comparison</span>
+              <span id="modalAiConfidenceTag" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-white text-zinc-700">1 Digit Diff</span>
+            </div>
+            <p id="modalAiExplanation" class="text-xs text-zinc-700 leading-relaxed">
+              Number read from screenshot (<span class="font-mono font-bold">63401928471B</span>) differs by <strong>1 character (8 vs B)</strong> from Bank File Line #42 (<span class="font-mono font-bold">634019284718</span>, ₹45,000 matched). Marked as <strong>Possible OCR Misread</strong> so a genuine victim's receipt is not wrongly called fake.
+            </p>
+            <div id="cgnatPortSimBox" class="hidden pt-1">
+              <button type="button" onclick="simulateAddSourcePort()" class="px-3.5 py-1.5 rounded-full bg-[#18181B] hover:bg-zinc-800 text-white text-[11px] font-bold cursor-pointer">
+                Simulate Adding Source Port (:54321) → Narrow 12.8 to 1
+              </button>
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-zinc-600 block mb-1">Officer Note / Correct Number (Required):</label>
+              <input id="reviewerRationaleInput" type="text" value="Verified 1-character OCR misread (B vs 8) against Bank Ledger Row #42" class="w-full px-3 py-1.5 rounded-xl bg-white border border-zinc-200 text-xs text-zinc-800" />
+            </div>
+          </div>
+
+          <div id="finalDecisionRow" class="hidden grid grid-cols-3 gap-2">
+            <button type="button" onclick="resolveActiveClaim('Verified')" class="py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+              Confirm
+            </button>
+            <button type="button" onclick="resolveActiveClaim('Corrected')" class="py-2.5 rounded-full bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-bold cursor-pointer">
+              Fix &amp; Save
+            </button>
+            <button type="button" onclick="resolveActiveClaim('Rejected')" class="py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
+              Reject
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: SPLIT COURT-HANDOFF EXPORT & BSA SEC. 63 READINESS           -->
+  <!-- ===================================================================== -->
+  <div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-[28px] max-w-2xl w-full p-6 shadow-float border border-[#EAECEF] animate-in">
+      <div class="flex items-start justify-between gap-4 pb-4 border-b border-zinc-100">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-700 text-[11px] font-bold">Two-Folder Court Pack</span>
+          <h3 class="text-lg font-bold text-zinc-900 mt-1">Court Evidence &amp; BSA Section 63 Checklist</h3>
+          <p class="text-xs text-zinc-500">Original evidence files and AI notes are kept in two separate folders so court records stay clean.</p>
+        </div>
+        <button type="button" onclick="closeExportModal()" class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-zinc-600 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="exportLockBanner" class="mt-4 p-3.5 rounded-2xl bg-[#FFF2ED] border border-[#F25C2A]/30 flex items-center justify-between gap-3">
+        <div class="text-xs text-zinc-800">
+          <strong class="text-[#F25C2A]">Download Locked:</strong> <span id="exportPendingCountText">4 flagged items</span> still need an officer's check before downloading the court pack.
+        </div>
+        <button type="button" onclick="closeExportModal(); openReviewModal(0);" class="px-3.5 py-1.5 rounded-full bg-[#F25C2A] text-white text-xs font-bold shrink-0 cursor-pointer">
+          Check Now
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 my-4">
+        <div class="p-4 rounded-2xl bg-[#F8F9FA] border border-[#EAECEF]">
+          <div class="text-xs font-extrabold text-zinc-900 flex items-center gap-1.5">
+            <i data-lucide="folder-lock" class="w-4 h-4 text-emerald-600"></i>
+            Folder 1: Original Evidence &amp; Sec. 63 Form
+          </div>
+          <ul class="mt-2.5 space-y-1.5 text-[11px] text-zinc-600">
+            <li>• Untouched original case files</li>
+            <li>• SHA-256 safety lock numbers list</li>
+            <li>• Date &amp; time handling log (IST)</li>
+            <li>• Ready-to-sign <strong>BSA Sec. 63 Part A &amp; Part B Checklist</strong> (Part A by file keeper; Part B by cyber expert under BSA Sec. 39(1) or IT Act Sec. 79A)</li>
+          </ul>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[#F8F9FA] border border-[#EAECEF]">
+          <div class="text-xs font-extrabold text-zinc-900 flex items-center gap-1.5">
+            <i data-lucide="file-search" class="w-4 h-4 text-[#F25C2A]"></i>
+            Folder 2: Investigation Notes &amp; Officer Log
+          </div>
+          <ul class="mt-2.5 space-y-1.5 text-[11px] text-zinc-600">
+            <li>• Summary of clues for investigation only</li>
+            <li>• Screenshot boxes, audio &amp; CCTV timestamps</li>
+            <li>• Event time-order chart</li>
+            <li>• Complete record of every item checked by officer</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeExportModal()" class="px-4 py-2 rounded-full bg-zinc-100 text-zinc-700 text-xs font-semibold cursor-pointer">Close</button>
+        <button id="confirmExportBtn" type="button" disabled onclick="downloadMockBundle()" class="px-5 py-2 rounded-full bg-zinc-200 text-zinc-400 text-xs font-bold cursor-not-allowed">
+          Download Court Pack (.zip)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-full bg-[#18181B] text-white text-xs font-semibold shadow-float">
+    <span class="w-2 h-2 rounded-full bg-[#F25C2A]"></span>
+    <span id="toastMessage">Done</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE & SYNTHETIC CASE DATA
+    // =========================================================================
+    const velocityData = [
+      { batch: 'Lot 1', verified: 42, flagged: 24 },
+      { batch: 'Lot 2', verified: 30, flagged: 48 },
+      { batch: 'Lot 3', verified: 24, flagged: 38 },
+      { batch: 'Lot 4', verified: 38, flagged: 34 },
+      { batch: 'Lot 5', verified: 30, flagged: 50 },
+      { batch: 'Lot 6', verified: 52, flagged: 40 },
+      { batch: 'Lot 7', verified: 38, flagged: 32 },
+      { batch: 'Lot 8', verified: 25, flagged: 36 },
+    ];
+
+    const defaultTriageItems = [
+      {
+        id: 'SCN-B',
+        source: 'upi_receipt_02.png',
+        sourceType: 'Screenshot',
+        claim: 'RRN 63401928471B • ₹45,000',
+        state: 'NEAR_MATCH',
+        stateLabel: 'Scenario B: 8 vs B',
+        detail: '1 character off (8 read as B) vs Bank Row #42 (634019284718, ₹45,000) — Not called forged',
+        status: 'Needs Check',
+        mediaKind: 'receipt',
+        timestamp: '06 Dec 2026 09:42 IST',
+      },
+      {
+        id: 'SCN-A',
+        source: 'upi_receipt_01.png',
+        sourceType: 'Screenshot',
+        claim: 'RRN 634019991204 • ₹45,000',
+        state: 'CONTRADICTED',
+        stateLabel: 'Scenario A: Mismatch',
+        detail: 'Receipt says ₹45,000, but mule_account_ledger_03.csv says ₹5,000 — Contradicted',
+        status: 'Needs Check',
+        mediaKind: 'receipt',
+        timestamp: '06 Dec 2026 09:48 IST',
+      },
+      {
+        id: 'IPDR-04',
+        source: 'ipdr_session_04.csv',
+        sourceType: 'Mobile IP Log',
+        claim: 'Public IP 103.21.124.88 • Port: Missing',
+        state: 'CGNAT_BLOCKED',
+        stateLabel: 'CGNAT: 12.8 Suspects',
+        detail: 'No source port — 12.8 possible subscribers on average; attribution blocked',
+        status: 'Stopped',
+        mediaKind: 'ipdr',
+        timestamp: '06 Dec 2026 09:51 IST',
+      },
+      {
+        id: 'CHAT-01',
+        source: 'chat_export_01.txt',
+        sourceType: 'Hinglish Chat',
+        claim: '+91-98110-44219 • mule@okaxis • ₹45,000',
+        state: 'NEAR_MATCH',
+        stateLabel: 'Unverified Claim',
+        detail: 'Extracted at exact char positions [48..61], [74..86] — treated as claim until corroborated',
+        status: 'Needs Check',
+        mediaKind: 'chat',
+        timestamp: '06 Dec 2026 09:40 IST',
+      },
+      {
+        id: 'CALL-05',
+        source: 'call_clip_05.wav',
+        sourceType: 'Voice Audio',
+        claim: '"...transfer 45k to mule UPI now..."',
+        state: 'MEDIA_LEAD',
+        stateLabel: 'Audio Clue Only',
+        detail: 'Call recording [00:12–00:18] — officer must listen and verify',
+        status: 'Needs Check',
+        mediaKind: 'audio',
+        timestamp: '06 Dec 2026 10:04 IST',
+      },
+      {
+        id: 'CCTV-06',
+        source: 'atm_cctv_06.mp4',
+        sourceType: 'CCTV Video',
+        claim: 'Person & Face at 01 min 14 sec',
+        state: 'MEDIA_LEAD',
+        stateLabel: 'CCTV Clue Only',
+        detail: 'Video frame #1850 + CCTV clock ±4m — visual lead only, not ID proof',
+        status: 'Verified',
+        mediaKind: 'video',
+        timestamp: '06 Dec 2026 10:15 IST',
+      },
+    ];
+
+    const caseDirectory = [
+      {
+        id: 'PRM-2026-042',
+        title: '₹45,000 UPI Fraud with Mule Account (100% Synthetic)',
+        category: 'Digital Arrest & UPI Money Fraud',
+        files: 60,
+        verified: 48,
+        contradictions: 2,
+        status: 'Demo Case Active',
+        officerNotes: 'Scenario A (₹45k vs ₹5k), Scenario B (8 vs B OCR), CGNAT (12.8 → 1)',
+      },
+      {
+        id: 'CYB-2026-0389',
+        title: 'Fake Trading App & Bank Receipt Check',
+        category: 'Fake Trading App & Bank Receipt Fraud',
+        files: 31,
+        verified: 29,
+        contradictions: 1,
+        status: 'Almost Ready',
+        officerNotes: '1 NEFT number has a 1-digit difference waiting for officer check',
+      },
+      {
+        id: 'CYB-2026-0401',
+        title: 'SIM Card Fraud & Mobile IP Check',
+        category: 'SIM Card Fraud & Mobile IP Check',
+        files: 22,
+        verified: 14,
+        contradictions: 3,
+        status: 'IP Port Missing',
+        officerNotes: 'Mobile operator IP file is missing port numbers',
+      },
+    ];
+
+    const caseQueuePresets = {
+      'PRM-2026-042': defaultTriageItems,
+      'CYB-2026-0389': [
+        {
+          id: 'ITEM-11',
+          source: 'neft_advice_hdfc.png',
+          sourceType: 'Screenshot',
+          claim: 'NEFT UTR HDFCN26340981234 • ₹1,20,000',
+          state: 'NEAR_MATCH',
+          stateLabel: '1-Digit Typo',
+          detail: 'Bank File Line #18 shows HDFCN26340981284 (₹1,20,000) — check digit 3 vs 8',
+          status: 'Needs Check',
+          mediaKind: 'receipt',
+          timestamp: '05 Dec 2026 14:20 IST',
+        },
+        {
+          id: 'ITEM-12',
+          source: 'icici_statement_dec.csv',
+          sourceType: 'Bank File',
+          claim: 'IMPS RRN 633918273645 • ₹85,000',
+          state: 'CORROBORATED',
+          stateLabel: 'Confirmed',
+          detail: 'Exact match with trading_app_receipt_02.png',
+          status: 'Verified',
+          mediaKind: 'receipt',
+          timestamp: '05 Dec 2026 11:05 IST',
+        },
+      ],
+      'CYB-2026-0401': [
+        {
+          id: 'ITEM-21',
+          source: 'jio_ipdr_export_09.csv',
+          sourceType: 'Mobile IP Log',
+          claim: 'Public IP 49.37.118.204 • Port: Missing',
+          state: 'CGNAT_BLOCKED',
+          stateLabel: 'Shared IP Blocked',
+          detail: 'Port number missing — shared IP link stopped',
+          status: 'Stopped',
+          mediaKind: 'ipdr',
+          timestamp: '04 Dec 2026 09:40 IST',
+        },
+        {
+          id: 'ITEM-22',
+          source: 'sim_swap_upi_04.png',
+          sourceType: 'Screenshot',
+          claim: 'UPI RRN 633811029384 • ₹62,500',
+          state: 'CONTRADICTED',
+          stateLabel: 'Mismatch Found',
+          detail: 'Reference number not found in bank statement',
+          status: 'Needs Check',
+          mediaKind: 'receipt',
+          timestamp: '04 Dec 2026 10:12 IST',
+        },
+      ],
+    };
+
+    let triageItems = JSON.parse(JSON.stringify(defaultTriageItems));
+    let currentFilter = 'ALL';
+    let verifiedCount = 48;
+    let totalClaims = 60;
+    let totalFiles = 60;
+    let overrideStats = { verified: 1, corrected: 0, rejected: 0 };
+    let activeReviewIndex = 0;
+    let initialCheckSelected = null;
+    let currentOfficer = 'SI R. Sharma';
+    let uploadedCustomFilesCount = 0;
+
+    // =========================================================================
+    // PAGE 1 -> PAGE 2 -> PAGE 3 NAVIGATION FUNCTIONS
+    // =========================================================================
+    window.goToCasesPage = function () {
+      const nameInput = document.getElementById('loginOfficerName');
+      if (nameInput && nameInput.value.trim()) {
+        currentOfficer = nameInput.value.trim();
+      }
+      const parts = currentOfficer.replace(/^(SI|ASI|HC|Insp\.?)\s*/i, '').split(' ').filter(Boolean);
+      const initials = parts.length >= 2 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : 'RS';
+
+      document.getElementById('casesOfficerLabel').textContent = currentOfficer;
+      document.getElementById('casesOfficerInitials').textContent = initials;
+      document.getElementById('workbenchOfficerName').childNodes[0].textContent = currentOfficer + ' ';
+      document.getElementById('workbenchOfficerInitials').textContent = initials;
+      document.getElementById('workbenchGreetingTitle').textContent = `Good morning, ${currentOfficer}`;
+
+      renderCasesDirectory();
+
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('workbenchView').classList.add('hidden');
+      document.getElementById('casesView').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+      showToast(`Welcome ${currentOfficer} — Choose a case or add a new case`);
+    };
+
+    window.backToLogin = function () {
+      document.getElementById('casesView').classList.add('hidden');
+      document.getElementById('workbenchView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.toggleUploadBox = function () {
+      const box = document.getElementById('caseUploadSection');
+      if (box) {
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const idField = document.getElementById('newCaseId');
+        if (idField) idField.focus();
+      }
+    };
+
+    window.onFilesPicked = function (fileList) {
+      if (!fileList || fileList.length === 0) return;
+      uploadedCustomFilesCount = fileList.length;
+      const names = Array.from(fileList).slice(0, 3).map((f) => f.name).join(', ');
+      const extra = fileList.length > 3 ? ` +${fileList.length - 3} more` : '';
+      document.getElementById('selectedFilesBadge').textContent = `Selected (${fileList.length}): ${names}${extra}`;
+      showToast(`${fileList.length} file(s) ready to lock with SHA-256`);
+    };
+
+    window.renderCasesDirectory = function () {
+      const grid = document.getElementById('casesGridContainer');
+      if (!grid) return;
+      grid.innerHTML = caseDirectory.map((c) => `
+        <div onclick="openCaseInWorkbench('${c.id}')" class="bg-white rounded-[24px] p-5 shadow-soft border border-[#EAECEF] hover:border-zinc-900 hover:shadow-float transition-all cursor-pointer flex flex-col justify-between gap-4 group">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-extrabold text-zinc-900 bg-[#F4F5F7] px-2.5 py-1 rounded-full">${c.id}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${c.contradictions > 1 ? 'bg-[#FFF2ED] text-[#F25C2A]' : 'bg-emerald-50 text-emerald-700'}">${c.status}</span>
+            </div>
+            <h3 class="text-sm font-bold text-zinc-900 mt-3 group-hover:text-[#F25C2A] transition-colors">${c.title}</h3>
+            <p class="text-[11px] text-zinc-500 mt-1">${c.category}</p>
+            <p class="text-[11px] text-zinc-600 mt-2 bg-[#F8F9FA] px-2.5 py-1.5 rounded-xl border border-zinc-100">${c.officerNotes}</p>
+          </div>
+          <div class="pt-3 border-t border-zinc-100 flex items-center justify-between text-[11px]">
+            <span class="font-bold text-zinc-800">${c.files} Safe Files • ${c.verified} Checked</span>
+            <span class="px-3 py-1 rounded-full bg-zinc-900 group-hover:bg-[#F25C2A] text-white font-bold transition-colors">Open Case →</span>
+          </div>
+        </div>
+      `).join('');
+    };
+
+    window.createNewCaseAndOpen = function () {
+      const id = document.getElementById('newCaseId').value.trim() || 'SBIC-2026-0419';
+      const title = document.getElementById('newCaseTitle').value.trim() || 'New Cyber Fraud Case';
+      const category = document.getElementById('newCaseCategory').value;
+      const addedFiles = uploadedCustomFilesCount > 0 ? uploadedCustomFilesCount : 6;
+
+      caseDirectory.unshift({
+        id,
+        title,
+        category,
+        files: addedFiles,
+        verified: 0,
+        contradictions: 2,
+        status: 'Newly Added',
+        officerNotes: 'New case files saved — waiting for officer check',
+      });
+
+      openCaseInWorkbench(id);
+      showToast(`Created ${id} & locked ${addedFiles} file(s) safely`);
+    };
+
+    window.openCaseInWorkbench = function (caseId) {
+      const found = caseDirectory.find((c) => c.id === caseId) || caseDirectory[0];
+      document.getElementById('activeCaseIdLabel').textContent = found.id;
+      document.getElementById('activeCaseTitleLabel').textContent = found.title;
+
+      const preset = caseQueuePresets[found.id] || defaultTriageItems;
+      triageItems = JSON.parse(JSON.stringify(preset));
+
+      totalFiles = found.files;
+      verifiedCount = found.verified;
+      totalClaims = found.verified + triageItems.filter((i) => i.status !== 'Verified').length;
+      document.getElementById('totalFilesText').textContent = found.id === 'PRM-2026-042' ? '60 Receipts' : `${totalFiles} Files`;
+
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('casesView').classList.add('hidden');
+      document.getElementById('workbenchView').classList.remove('hidden');
+
+      switchTab('Overview');
+      renderVelocityChart();
+      renderQueueTable();
+      if (window.lucide) lucide.createIcons();
+      showToast(`Opened Synthetic Case ${found.id}`);
+    };
+
+    // =========================================================================
+    // WORKBENCH CHARTS, TABS, MODALS & EXPORT LOGIC
+    // =========================================================================
+    window.renderVelocityChart = function () {
+      const container = document.getElementById('velocityChartBars');
+      if (!container) return;
+      container.innerHTML = velocityData.map((d) => `
+        <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+          <div class="w-full max-w-[26px] flex flex-col gap-1 items-center">
+            <div style="height: ${d.flagged}px" class="w-full rounded-md bg-striped-orange transition-all duration-300" title="${d.batch}: ${d.flagged} Needs Check"></div>
+            <div style="height: ${d.verified}px" class="w-full rounded-md bg-[#18181B] transition-all duration-300" title="${d.batch}: ${d.verified} Verified"></div>
+          </div>
+          <span class="text-[10px] font-semibold text-zinc-400">${d.batch}</span>
+        </div>
+      `).join('');
+    };
+
+    window.renderQueueTable = function () {
+      const tbody = document.getElementById('queueTableBody');
+      if (!tbody) return;
+      const query = (document.getElementById('queueSearchInput')?.value || '').toLowerCase();
+
+      const filtered = triageItems.filter((item) => {
+        const matchesQuery =
+          item.id.toLowerCase().includes(query) ||
+          item.source.toLowerCase().includes(query) ||
+          item.claim.toLowerCase().includes(query);
+        if (!matchesQuery) return false;
+        if (currentFilter === 'ALL') return true;
+        if (currentFilter === 'RECEIPT') return item.sourceType === 'Screenshot';
+        if (currentFilter === 'LEDGER') return item.state === 'CORROBORATED' || item.state === 'CONTRADICTED';
+        if (currentFilter === 'IPDR') return item.sourceType === 'Mobile IP Log' || item.mediaKind === 'audio' || item.mediaKind === 'video';
+        return item.state === currentFilter;
+      });
+
+      tbody.innerHTML = filtered.map((item) => {
+        const realIdx = triageItems.findIndex((x) => x.id === item.id);
+        let badgeStyle = 'bg-zinc-100 text-zinc-700';
+        if (item.state === 'CONTRADICTED') badgeStyle = 'bg-[#FFF2ED] text-[#F25C2A]';
+        if (item.state === 'NEAR_MATCH') badgeStyle = 'bg-amber-50 text-amber-700';
+        if (item.state === 'CGNAT_BLOCKED') badgeStyle = 'bg-rose-50 text-rose-700';
+        if (item.state === 'MEDIA_LEAD') badgeStyle = 'bg-indigo-50 text-indigo-700';
+        if (item.state === 'CORROBORATED') badgeStyle = 'bg-emerald-50 text-emerald-700';
+
+        let statusDot = 'bg-[#F25C2A]';
+        let statusText = 'text-zinc-800';
+        if (item.status === 'Verified' || item.status === 'Corrected') {
+          statusDot = 'bg-emerald-500';
+          statusText = 'text-emerald-700 font-semibold';
+        } else if (item.status === 'Stopped') {
+          statusDot = 'bg-rose-500';
+          statusText = 'text-rose-700 font-semibold';
+        } else if (item.status === 'Rejected') {
+          statusDot = 'bg-zinc-400';
+          statusText = 'text-zinc-500';
+        }
+
+        return `
+          <tr onclick="openReviewModal(${realIdx})" class="hover:bg-[#F8F9FA] transition-colors cursor-pointer group">
+            <td class="py-3 pl-3.5 pr-2">
+              <span class="w-4 h-4 rounded-xs ${item.status === 'Verified' || item.status === 'Corrected' ? 'bg-[#18181B] text-white' : 'border border-zinc-300 bg-white'} inline-flex items-center justify-center text-[10px]">
+                ${item.status === 'Verified' || item.status === 'Corrected' ? '✓' : ''}
+              </span>
+            </td>
+            <td class="py-3 px-3 font-mono font-semibold text-zinc-800 whitespace-nowrap">${item.id}</td>
+            <td class="py-3 px-3">
+              <div class="font-bold text-zinc-900 group-hover:text-[#F25C2A] transition-colors">${item.claim}</div>
+              <div class="text-[11px] text-zinc-500">${item.source} • ${item.detail}</div>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeStyle}">${item.stateLabel}</span>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="inline-flex items-center gap-1.5 ${statusText}">
+                <span class="w-1.5 h-1.5 rounded-full ${statusDot}"></span>
+                ${item.status}
+              </span>
+            </td>
+            <td class="py-3 px-3 text-zinc-500 whitespace-nowrap">${item.timestamp}</td>
+            <td class="py-3 pl-2 pr-3.5 text-right whitespace-nowrap">
+              <button type="button" onclick="event.stopPropagation(); openReviewModal(${realIdx})" class="px-2.5 py-1 rounded-full bg-zinc-100 group-hover:bg-[#18181B] group-hover:text-white text-[11px] font-semibold text-zinc-700 transition-colors cursor-pointer">
+                Check
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      updatePendingCounters();
+    };
+
+    window.updatePendingCounters = function () {
+      const pending = triageItems.filter((i) => i.status === 'Needs Check' || i.status === 'Stopped').length;
+      const pct = Math.min(100, Math.round((verifiedCount / totalClaims) * 100));
+
+      document.getElementById('navContradictionBadge').textContent = pending;
+      document.getElementById('reviewGateBadge').textContent = pending === 0 ? 'All Done' : `${pending} Left`;
+      document.getElementById('reviewProgressFill').style.width = `${pct}%`;
+      document.getElementById('verifiedCountText').textContent = verifiedCount;
+      document.getElementById('totalClaimsText').textContent = `${totalClaims} Items`;
+      document.getElementById('exportPendingCountText').textContent = `${pending} flagged item(s)`;
+
+      document.getElementById('statVerifiedCount').textContent = overrideStats.verified;
+      document.getElementById('statCorrectedCount').textContent = overrideStats.corrected;
+      document.getElementById('statRejectedCount').textContent = overrideStats.rejected;
+
+      const exportBtn = document.getElementById('exportActionBtn');
+      const exportLabel = document.getElementById('exportBtnLabel');
+      const confirmExportBtn = document.getElementById('confirmExportBtn');
+      const lockBanner = document.getElementById('exportLockBanner');
+
+      if (pending === 0) {
+        exportBtn.className = 'py-2.5 px-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap';
+        exportLabel.textContent = 'Download Ready';
+        document.getElementById('bellDot').classList.add('hidden');
+        if (confirmExportBtn) {
+          confirmExportBtn.disabled = false;
+          confirmExportBtn.className = 'px-5 py-2 rounded-full bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-bold cursor-pointer';
+        }
+        if (lockBanner) {
+          lockBanner.className = 'mt-4 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3';
+          lockBanner.innerHTML = `<div class="text-xs text-emerald-900"><strong>Download Unlocked:</strong> Officer has checked all flagged items.</div>`;
+        }
+      } else {
+        exportBtn.className = 'py-2.5 px-3 rounded-full bg-[#F4F5F7] hover:bg-zinc-200/80 text-zinc-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap';
+        exportLabel.textContent = `Download (${pending} Left)`;
+      }
+    };
+
+    window.filterQueue = function (state) {
+      currentFilter = state;
+      const friendlyNames = {
+        ALL: 'All',
+        NEAR_MATCH: '1-Digit Typo',
+        CONTRADICTED: 'Mismatches',
+        CGNAT_BLOCKED: 'Shared IP',
+        MEDIA_LEAD: 'Audio / CCTV',
+        CORROBORATED: 'Confirmed',
+        RECEIPT: 'Screenshots',
+        LEDGER: 'Bank Files',
+        IPDR: 'IP / Audio',
+      };
+      document.getElementById('filterBtnText').textContent = `Show: ${friendlyNames[state] || state}`;
+      renderQueueTable();
+      showToast(`Showing: ${friendlyNames[state] || state}`);
+    };
+
+    window.cycleQueueFilter = function () {
+      const order = ['ALL', 'NEAR_MATCH', 'CONTRADICTED', 'CGNAT_BLOCKED', 'MEDIA_LEAD', 'CORROBORATED'];
+      const next = order[(order.indexOf(currentFilter) + 1) % order.length];
+      filterQueue(next);
+    };
+
+    window.switchTab = function (tabName) {
+      document.querySelectorAll('.nav-pill').forEach((btn) => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'nav-pill active px-4 py-2 rounded-full text-xs font-semibold bg-[#18181B] text-white transition-all whitespace-nowrap cursor-pointer';
+        } else {
+          btn.className = 'nav-pill px-4 py-2 rounded-full text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer';
+        }
+      });
+
+      document.querySelectorAll('.rail-btn').forEach((btn) => {
+        if (btn.dataset.rail === tabName) {
+          btn.className = 'rail-btn w-9 h-9 rounded-full bg-[#18181B] text-white flex items-center justify-center shadow-xs transition-all cursor-pointer';
+        } else {
+          btn.className = 'rail-btn w-9 h-9 rounded-full text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 flex items-center justify-center transition-all cursor-pointer';
+        }
+      });
+
+      const overviewGrid = document.getElementById('overviewGrid');
+      const vaultView = document.getElementById('vaultView');
+      const timelineView = document.getElementById('timelineView');
+      const benchmarkView = document.getElementById('benchmarkView');
+      const qaView = document.getElementById('qaView');
+
+      overviewGrid.classList.add('hidden');
+      vaultView.classList.add('hidden');
+      vaultView.classList.remove('flex');
+      timelineView.classList.add('hidden');
+      timelineView.classList.remove('flex');
+      benchmarkView.classList.add('hidden');
+      benchmarkView.classList.remove('flex');
+      qaView.classList.add('hidden');
+      qaView.classList.remove('flex');
+
+      if (tabName === 'Evidence Vault') {
+        vaultView.classList.remove('hidden');
+        vaultView.classList.add('flex');
+      } else if (tabName === 'Timeline') {
+        timelineView.classList.remove('hidden');
+        timelineView.classList.add('flex');
+      } else if (tabName === 'Benchmark') {
+        benchmarkView.classList.remove('hidden');
+        benchmarkView.classList.add('flex');
+      } else if (tabName === 'Read-Only Q&A') {
+        qaView.classList.remove('hidden');
+        qaView.classList.add('flex');
+      } else {
+        overviewGrid.classList.remove('hidden');
+        if (tabName === 'Contradictions') filterQueue('CONTRADICTED');
+        if (tabName === 'Overview') filterQueue('ALL');
+      }
+    };
+
+    window.openReviewModal = function (index) {
+      activeReviewIndex = index;
+      initialCheckSelected = null;
+      const item = triageItems[index] || triageItems[0];
+
+      document.getElementById('modalClaimId').textContent = item.id;
+      document.getElementById('modalTitle').textContent = `Check Original File — ${item.source}`;
+      document.getElementById('modalSourceName').textContent = item.source;
+      document.getElementById('modalMaskState').textContent = 'AI Marks: HIDDEN';
+      document.getElementById('modalMaskState').className = 'text-zinc-900 font-bold';
+
+      const previewBox = document.getElementById('modalMediaPreviewContainer');
+      const portSimBox = document.getElementById('cgnatPortSimBox');
+      if (portSimBox) portSimBox.classList.add('hidden');
+
+      if (item.mediaKind === 'chat') {
+        previewBox.innerHTML = `
+          <div class="rounded-xl bg-white border border-zinc-200 p-4 shadow-2xs space-y-2.5 text-xs">
+            <div class="flex items-center justify-between border-b border-zinc-100 pb-2">
+              <span class="font-bold text-zinc-900">Hinglish Chat Export</span>
+              <span class="font-mono text-[10px] text-zinc-400">chat_export_01.txt</span>
+            </div>
+            <p class="text-zinc-700 leading-relaxed bg-[#F8F9FA] p-3 rounded-xl font-mono text-[11px]">
+              "Sir CBI arrest warrant rukwane ke liye abhi <span id="chatSpan1" class="transition-all">₹45,000</span> UPI ID <span id="chatSpan2" class="transition-all">mule@okaxis</span> ya <span id="chatSpan3" class="transition-all">+91-98110-44219</span> par bhejo."
+            </p>
+            <div id="aiBboxHighlight" class="hidden text-[11px] text-[#F25C2A] font-semibold">
+              Exact character offsets: ₹45,000 [48..55], mule@okaxis [64..75], +91-98110-44219 [79..94] — Labelled: UNVERIFIED CLAIM
+            </div>
+          </div>
+        `;
+        document.getElementById('modalAiPanelTitle').textContent = 'Hinglish Entity & Character Span Check';
+        document.getElementById('modalAiConfidenceTag').textContent = 'Unverified Claim';
+        document.getElementById('modalAiExplanation').textContent = item.detail;
+      } else if (item.mediaKind === 'ipdr') {
+        previewBox.innerHTML = `
+          <div class="rounded-xl bg-white border border-zinc-200 p-4 shadow-2xs space-y-2.5 text-xs">
+            <div class="flex items-center justify-between border-b border-zinc-100 pb-2">
+              <span class="font-bold text-zinc-900">Telecom IPDR Row #04</span>
+              <span class="font-mono text-[10px] text-rose-600 font-bold">SOURCE PORT: NULL</span>
+            </div>
+            <div class="font-mono text-[11px] bg-[#F8F9FA] p-3 rounded-xl space-y-1">
+              <div>Public_IPv4: <strong>103.21.124.88</strong></div>
+              <div>Timestamp_IST: <strong>06-Dec-2026 09:51:12</strong></div>
+              <div>Translated_Port: <strong id="ipdrPortVal" class="text-rose-600">MISSING (NULL)</strong></div>
+              <div>Candidate_Subscribers: <strong id="ipdrSubCount" class="text-rose-600">12.8 average subscribers</strong></div>
+            </div>
+            <div id="aiBboxHighlight" class="hidden p-2 rounded-lg bg-rose-50 border border-rose-200 text-[11px] text-rose-800 font-semibold">
+              Red CGNAT Flag: Attribution blocked — Shared Network Ambiguity
+            </div>
+          </div>
+        `;
+        if (portSimBox) portSimBox.classList.remove('hidden');
+        document.getElementById('modalAiPanelTitle').textContent = 'Telecom CGNAT Source-Port Guardrail';
+        document.getElementById('modalAiConfidenceTag').textContent = '12.8 Candidates';
+        document.getElementById('modalAiExplanation').textContent = item.detail;
+      } else if (item.mediaKind === 'audio') {
+        previewBox.innerHTML = `
+          <div class="rounded-xl bg-white border border-zinc-200 p-4 shadow-2xs space-y-2.5 text-xs">
+            <div class="flex items-center justify-between border-b border-zinc-100 pb-2">
+              <span class="font-bold text-zinc-900">Voice Note / Call Audio Clip</span>
+              <span class="font-mono text-[10px] text-indigo-700 font-bold">00:12 – 00:18</span>
+            </div>
+            <div class="p-3 rounded-xl bg-[#F8F9FA] font-mono text-[11px] text-zinc-700">
+              "...transfer 45k to mule UPI now..."
+            </div>
+            <div id="aiBboxHighlight" class="hidden p-2 rounded-lg border text-[11px] font-semibold">
+              Unverified Voice Lead: Officer must listen directly to original audio before treating transcript as fact.
+            </div>
+          </div>
+        `;
+        document.getElementById('modalAiPanelTitle').textContent = 'Voice Transcript & Playback Check';
+        document.getElementById('modalAiConfidenceTag').textContent = 'Audio Lead';
+        document.getElementById('modalAiExplanation').textContent = item.detail;
+      } else if (item.mediaKind === 'video') {
+        previewBox.innerHTML = `
+          <div class="rounded-xl bg-white border border-zinc-200 p-4 shadow-2xs space-y-2.5 text-xs">
+            <div class="flex items-center justify-between border-b border-zinc-100 pb-2">
+              <span class="font-bold text-zinc-900">CCTV Frame #1850 (01:14)</span>
+              <span class="font-mono text-[10px] text-amber-700 font-bold">DVR Clock ±4m</span>
+            </div>
+            <div class="p-3 rounded-xl bg-zinc-900 text-white font-mono text-[11px] flex items-center justify-between">
+              <span>[Person / Face Box]</span>
+              <span class="text-[#F25C2A]">Unverified Visual Lead</span>
+            </div>
+            <div id="aiBboxHighlight" class="hidden p-2 rounded-lg border text-[11px] font-semibold">
+              CCTV DVR clock drift interval applies (±4 min) — visual clue only, not standalone identity proof.
+            </div>
+          </div>
+        `;
+        document.getElementById('modalAiPanelTitle').textContent = 'CCTV Frame & DVR Clock Check';
+        document.getElementById('modalAiConfidenceTag').textContent = 'DVR ±4m';
+        document.getElementById('modalAiExplanation').textContent = item.detail;
+      } else {
+        const isScenarioB = item.id === 'SCN-B';
+        previewBox.innerHTML = `
+          <div class="rounded-xl bg-white border border-zinc-200 p-4 shadow-2xs space-y-2.5">
+            <div class="flex items-center justify-between border-b border-zinc-100 pb-2">
+              <span class="text-xs font-bold text-emerald-700">Payment Successful</span>
+              <span class="text-[11px] text-zinc-400">UPI Transfer</span>
+            </div>
+            <div class="text-2xl font-extrabold text-zinc-900">₹45,000.00</div>
+            <div class="text-[11px] text-zinc-500">Sent To: <span class="font-semibold text-zinc-800">Mule Account (mule@okaxis)</span></div>
+            <div id="aiBboxHighlight" class="p-2 rounded-lg border border-transparent transition-all">
+              <div class="text-[10px] text-zinc-400 uppercase">UPI Reference Number (RRN)</div>
+              <div class="font-mono text-xs font-bold text-zinc-900 mt-0.5">${item.claim}</div>
+            </div>
+          </div>
+        `;
+        document.getElementById('modalAiPanelTitle').textContent = isScenarioB
+          ? 'Scenario B: Possible OCR Misread (8 vs B)'
+          : 'Scenario A: Contradicted / Ledger Mismatch';
+        document.getElementById('modalAiConfidenceTag').textContent = isScenarioB ? '1 Char Diff' : '₹45k vs ₹5k';
+        document.getElementById('modalAiExplanation').innerHTML = isScenarioB
+          ? 'Extracted RRN <span class="font-mono font-bold">63401928471B</span> differs by <strong>1 character (B vs 8)</strong> from Bank Ledger Row #42 (<span class="font-mono font-bold">634019284718</span>, ₹45,000). Pramana does <strong>not</strong> say forged — genuine victim is protected.'
+          : 'Receipt claims <strong>₹45,000</strong>, while bank ledger row shows <strong>₹5,000</strong>. Marked <strong>Contradicted — Ledger Mismatch</strong>.';
+      }
+
+      document.getElementById('reviewerRationaleInput').value = `Checked ${item.source} — ${item.stateLabel}`;
+      document.querySelectorAll('.init-check-btn').forEach((b) => {
+        b.className = 'init-check-btn py-2 px-2 rounded-xl border border-zinc-200 bg-white text-[11px] font-semibold text-zinc-700 hover:border-zinc-900 cursor-pointer';
+      });
+      const unmaskBtn = document.getElementById('unmaskAiBtn');
+      unmaskBtn.disabled = true;
+      unmaskBtn.className = 'w-full mt-3 py-2.5 rounded-full bg-zinc-200 text-zinc-400 text-xs font-bold transition-all cursor-not-allowed';
+      document.getElementById('aiComparisonPanel').classList.add('hidden');
+      const decisionRow = document.getElementById('finalDecisionRow');
+      decisionRow.classList.add('hidden');
+      decisionRow.classList.remove('grid');
+
+      const modal = document.getElementById('reviewModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.closeReviewModal = function () {
+      const modal = document.getElementById('reviewModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.selectInitialCheck = function (choice, btnEl) {
+      initialCheckSelected = choice;
+      document.querySelectorAll('.init-check-btn').forEach((b) => {
+        b.className = 'init-check-btn py-2 px-2 rounded-xl border border-zinc-200 bg-white text-[11px] font-semibold text-zinc-700 hover:border-zinc-900 cursor-pointer';
+      });
+      if (btnEl) {
+        btnEl.className = 'init-check-btn py-2 px-2 rounded-xl border-2 border-[#18181B] bg-zinc-900 text-[11px] font-bold text-white cursor-pointer';
+      }
+      const unmaskBtn = document.getElementById('unmaskAiBtn');
+      unmaskBtn.disabled = false;
+      unmaskBtn.className = 'w-full mt-3 py-2.5 rounded-full bg-[#F25C2A] hover:brightness-110 text-white text-xs font-bold transition-all cursor-pointer';
+    };
+
+    window.unmaskAiEvidence = function () {
+      if (!initialCheckSelected) return;
+      document.getElementById('modalMaskState').textContent = 'AI Marks: SHOWN';
+      document.getElementById('modalMaskState').className = 'text-[#F25C2A] font-bold';
+
+      const bbox = document.getElementById('aiBboxHighlight');
+      if (bbox) {
+        bbox.classList.remove('hidden');
+        if (!bbox.className.includes('bg-rose-50')) {
+          bbox.className = 'p-2 rounded-lg bg-[#FFF2ED] border border-[#F25C2A] transition-all text-xs';
+        }
+      }
+
+      ['chatSpan1', 'chatSpan2', 'chatSpan3'].forEach((sid) => {
+        const el = document.getElementById(sid);
+        if (el) el.className = 'px-1 py-0.5 rounded bg-[#FFF2ED] border border-[#F25C2A] font-bold text-[#F25C2A]';
+      });
+
+      document.getElementById('aiComparisonPanel').classList.remove('hidden');
+      const decisionRow = document.getElementById('finalDecisionRow');
+      decisionRow.classList.remove('hidden');
+      decisionRow.classList.add('grid');
+    };
+
+    window.resolveActiveClaim = function (decision) {
+      const item = triageItems[activeReviewIndex];
+      if (!item) return;
+
+      const wasPending = item.status === 'Needs Check' || item.status === 'Stopped';
+      item.status = decision;
+      if (decision === 'Verified') overrideStats.verified += 1;
+      if (decision === 'Corrected') overrideStats.corrected += 1;
+      if (decision === 'Rejected') overrideStats.rejected += 1;
+      if (wasPending && verifiedCount < totalClaims) verifiedCount += 1;
+
+      closeReviewModal();
+      renderQueueTable();
+      showToast(`${item.id} marked as ${decision} (logged to audit trail)`);
+    };
+
+    window.openExportModal = function () {
+      updatePendingCounters();
+      const modal = document.getElementById('exportModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.closeExportModal = function () {
+      const modal = document.getElementById('exportModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.downloadMockBundle = function () {
+      closeExportModal();
+      showToast('Court Pack (.zip) created: /01_Immutable_Evidence_And_BSA63/ + /02_AI_Triage_And_Review_Audit/');
+    };
+
+    window.ingestNewSyntheticExhibit = function () {
+      const nextNum = triageItems.length + 1;
+      triageItems.unshift({
+        id: `NEW-0${nextNum}`,
+        source: `extra_upi_slip_0${nextNum}.png`,
+        sourceType: 'Screenshot',
+        claim: `RRN 63401988210${nextNum} • ₹18,500`,
+        state: 'NEAR_MATCH',
+        stateLabel: '1-Digit Check',
+        detail: 'Newly added offline file — locked with SHA-256 and queued for officer check',
+        status: 'Needs Check',
+        mediaKind: 'receipt',
+        timestamp: '06 Dec 2026 14:35 IST',
+      });
+      totalFiles += 1;
+      totalClaims += 1;
+      renderQueueTable();
+      showToast(`Added extra_upi_slip_0${nextNum}.png (SHA-256 locked)`);
+    };
+
+    window.runReadOnlyQa = function () {
+      const input = document.getElementById('qaInput');
+      const box = document.getElementById('qaOutputBox');
+      if (!input || !box) return;
+      const q = input.value.trim() || 'Is the CCTV face match confirmed?';
+
+      if (q.toLowerCase().includes('cctv') || q.toLowerCase().includes('face') || q.toLowerCase().includes('voice')) {
+        box.innerHTML = `
+          <div class="font-bold text-zinc-900">Your Question: "${q}"</div>
+          <p class="text-[#F25C2A] font-semibold mt-1">
+            Cannot Confirm Yet: CCTV and voice recordings (<span class="font-mono">CALL-05</span>, <span class="font-mono">CCTV-06</span>) are clues only. An officer must check them first before they count as confirmed facts.
+          </p>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="font-bold text-zinc-900">Your Question: "${q}"</div>
+          <p class="text-zinc-700 mt-1">
+            Based on currently confirmed records in <span class="font-mono">PRM-2026-042</span>, only verified items with matching bank or officer check are listed as confirmed facts.
+          </p>
+        `;
+      }
+      input.value = '';
+    };
+
+    window.simulateAddSourcePort = function () {
+      const portEl = document.getElementById('ipdrPortVal');
+      const subEl = document.getElementById('ipdrSubCount');
+      if (portEl) {
+        portEl.textContent = '54321 (Verified TSP Port)';
+        portEl.className = 'text-emerald-700';
+      }
+      if (subEl) {
+        subEl.textContent = '1 single subscriber (down from 12.8)';
+        subEl.className = 'text-emerald-700';
+      }
+      document.getElementById('modalAiConfidenceTag').textContent = '12.8 → 1 Subscriber';
+      showToast('Added translated source port: 12.8 candidates narrowed to 1');
+    };
+
+    window.setComputeMode = function (mode) {
+      const laptopBtn = document.getElementById('modeLaptopBtn');
+      const stationBtn = document.getElementById('modeStationBtn');
+      const badge = document.getElementById('modeBadge');
+      if (!laptopBtn || !stationBtn || !badge) return;
+
+      if (mode === 'station') {
+        stationBtn.className = 'w-9 h-9 rounded-full bg-[#18181B] text-white flex items-center justify-center transition-all cursor-pointer';
+        laptopBtn.className = 'w-9 h-9 rounded-full text-zinc-400 hover:text-zinc-800 hover:bg-zinc-50 flex items-center justify-center transition-all cursor-pointer';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#F25C2A] animate-pulse"></span> Station Wi-Fi Server • LAN`;
+        showToast('Switched to Station Wi-Fi Server (Voice, CCTV & Q&A active)');
+      } else {
+        laptopBtn.className = 'w-9 h-9 rounded-full bg-zinc-100 text-zinc-900 flex items-center justify-center transition-all cursor-pointer';
+        stationBtn.className = 'w-9 h-9 rounded-full text-zinc-400 hover:text-zinc-800 hover:bg-zinc-50 flex items-center justify-center transition-all cursor-pointer';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Offline PC • Safe`;
+        showToast('Switched to Single Offline Laptop Mode');
+      }
+    };
+
+    window.focusSearch = function () {
+      switchTab('Overview');
+      const input = document.getElementById('queueSearchInput');
+      if (input) input.focus();
+    };
+
+    window.showToast = function (msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = msg;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 3200);
+    };
+
+    // Initialize on load (starts on Login Page)
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCasesDirectory();
+      renderVelocityChart();
+      renderQueueTable();
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

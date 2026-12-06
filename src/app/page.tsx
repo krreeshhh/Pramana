@@ -1,69 +1,244 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useCallback, useRef, useState } from "react";
+import { AnimatePresence } from "framer-motion";
+import {
+  CaseDirectoryItem,
+  OverrideStats,
+  PageView,
+  TriageItem,
+  TriageStatus,
+} from "@/types/pramana";
+import {
+  CASE_QUEUE_PRESETS,
+  DEFAULT_TRIAGE_ITEMS,
+  INITIAL_CASE_DIRECTORY,
+} from "@/data/mockCases";
+import { ComplianceBar } from "@/components/ComplianceBar";
+import { LoginView } from "@/components/LoginView";
+import { CasesView } from "@/components/CasesView";
+import { WorkbenchView } from "@/components/WorkbenchView";
+import { ReviewModal } from "@/components/ReviewModal";
+import { ExportModal } from "@/components/ExportModal";
+import { ToastBanner } from "@/components/ToastBanner";
+
+function computeInitials(name: string): string {
+  const parts = name
+    .replace(/^(SI|ASI|HC|Insp\.?)\s*/i, "")
+    .split(" ")
+    .filter(Boolean);
+  return parts.length >= 2
+    ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+    : "RS";
+}
+
+export default function HomePage() {
+  const [pageView, setPageView] = useState<PageView>("login");
+  const [officerName, setOfficerName] = useState("SI R. Sharma");
+  const [caseDirectory, setCaseDirectory] = useState<CaseDirectoryItem[]>(
+    INITIAL_CASE_DIRECTORY
+  );
+  const [activeCase, setActiveCase] = useState<CaseDirectoryItem>(
+    INITIAL_CASE_DIRECTORY[0]
+  );
+  const [triageItems, setTriageItems] = useState<TriageItem[]>(() =>
+    structuredClone(DEFAULT_TRIAGE_ITEMS)
+  );
+
+  const [totalFiles, setTotalFiles] = useState(60);
+  const [verifiedCount, setVerifiedCount] = useState(48);
+  const [totalClaims, setTotalClaims] = useState(60);
+  const [overrideStats, setOverrideStats] = useState<OverrideStats>({
+    verified: 1,
+    corrected: 0,
+    rejected: 0,
+  });
+
+  const [reviewModalIndex, setReviewModalIndex] = useState<number | null>(null);
+  const [exportModalOpen, setExportModalOpen] = useState(false);
+
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
+      setToastMessage(null);
+    }, 3200);
+  }, []);
+
+  const officerInitials = computeInitials(officerName);
+
+  const handleLogin = (name: string) => {
+    setOfficerName(name);
+    setPageView("cases");
+    showToast(`Welcome ${name} — Choose a case or add a new case`);
+  };
+
+  const handleOpenCase = (
+    caseId: string,
+    directoryOverride?: CaseDirectoryItem[]
+  ) => {
+    const list = directoryOverride ?? caseDirectory;
+    const found = list.find((c) => c.id === caseId) ?? list[0];
+    const preset = CASE_QUEUE_PRESETS[found.id] ?? DEFAULT_TRIAGE_ITEMS;
+    const clonedQueue = structuredClone(preset);
+
+    setActiveCase(found);
+    setTriageItems(clonedQueue);
+    setTotalFiles(found.files);
+    setVerifiedCount(found.verified);
+    setTotalClaims(
+      found.verified +
+        clonedQueue.filter((i) => i.status !== "Verified").length
+    );
+    setPageView("workbench");
+    showToast(`Opened Synthetic Case ${found.id}`);
+  };
+
+  const handleCreateCase = (newCase: CaseDirectoryItem) => {
+    const updated = [newCase, ...caseDirectory];
+    setCaseDirectory(updated);
+    handleOpenCase(newCase.id, updated);
+    showToast(
+      `Created ${newCase.id} & locked ${newCase.files} file(s) safely`
+    );
+  };
+
+  const handleResolveClaim = (
+    decision: Extract<TriageStatus, "Verified" | "Corrected" | "Rejected">
+  ) => {
+    if (reviewModalIndex === null) return;
+    const target = triageItems[reviewModalIndex];
+    if (!target) return;
+
+    const wasPending =
+      target.status === "Needs Check" || target.status === "Stopped";
+
+    setTriageItems((prev) =>
+      prev.map((item, idx) =>
+        idx === reviewModalIndex ? { ...item, status: decision } : item
+      )
+    );
+
+    setOverrideStats((prev) => ({
+      verified: decision === "Verified" ? prev.verified + 1 : prev.verified,
+      corrected: decision === "Corrected" ? prev.corrected + 1 : prev.corrected,
+      rejected: decision === "Rejected" ? prev.rejected + 1 : prev.rejected,
+    }));
+
+    if (wasPending) {
+      setVerifiedCount((prev) => (prev < totalClaims ? prev + 1 : prev));
+    }
+
+    setReviewModalIndex(null);
+    showToast(`${target.id} marked as ${decision} (logged to audit trail)`);
+  };
+
+  const handleIngestExhibit = () => {
+    const nextNum = triageItems.length + 1;
+    const newItem: TriageItem = {
+      id: `NEW-0${nextNum}`,
+      source: `extra_upi_slip_0${nextNum}.png`,
+      sourceType: "Screenshot",
+      claim: `RRN 63401988210${nextNum} • ₹18,500`,
+      state: "NEAR_MATCH",
+      stateLabel: "1-Digit Check",
+      detail:
+        "Newly added offline file — locked with SHA-256 and queued for officer check",
+      status: "Needs Check",
+      mediaKind: "receipt",
+      timestamp: "06 Dec 2026 14:35 IST",
+      batch: nextNum % 2 === 1 ? "Lot 7" : "Lot 8",
+    };
+
+    setTriageItems((prev) => [newItem, ...prev]);
+    setTotalFiles((prev) => prev + 1);
+    setTotalClaims((prev) => prev + 1);
+    showToast(`Added extra_upi_slip_0${nextNum}.png (SHA-256 locked)`);
+  };
+
+  const pendingCount = triageItems.filter(
+    (i) => i.status === "Needs Check" || i.status === "Stopped"
+  ).length;
+
+  const activeReviewItem =
+    reviewModalIndex !== null
+      ? triageItems[reviewModalIndex] ?? triageItems[0] ?? null
+      : null;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="min-h-screen w-screen overflow-x-hidden bg-[#F4F5F7]">
+      <ComplianceBar activeCaseId={activeCase.id} />
+
+      <AnimatePresence mode="wait">
+        {pageView === "login" && (
+          <LoginView
+            key="login"
+            initialOfficerName={officerName}
+            onLogin={handleLogin}
+          />
+        )}
+
+        {pageView === "cases" && (
+          <CasesView
+            key="cases"
+            officerName={officerName}
+            officerInitials={officerInitials}
+            cases={caseDirectory}
+            onLogout={() => setPageView("login")}
+            onOpenCase={(id) => handleOpenCase(id)}
+            onCreateCase={handleCreateCase}
+            onToast={showToast}
+          />
+        )}
+
+        {pageView === "workbench" && (
+          <WorkbenchView
+            key="workbench"
+            officerName={officerName}
+            officerInitials={officerInitials}
+            activeCase={activeCase}
+            triageItems={triageItems}
+            totalFiles={totalFiles}
+            verifiedCount={verifiedCount}
+            totalClaims={totalClaims}
+            overrideStats={overrideStats}
+            onBackToCases={() => setPageView("cases")}
+            onOpenReviewModal={(idx) => setReviewModalIndex(idx)}
+            onOpenExportModal={() => setExportModalOpen(true)}
+            onIngestExhibit={handleIngestExhibit}
+            onToast={showToast}
+          />
+        )}
+      </AnimatePresence>
+
+      <ReviewModal
+        isOpen={reviewModalIndex !== null}
+        item={activeReviewItem}
+        onClose={() => setReviewModalIndex(null)}
+        onResolve={handleResolveClaim}
+        onToast={showToast}
+      />
+
+      <ExportModal
+        isOpen={exportModalOpen}
+        pendingCount={pendingCount}
+        onClose={() => setExportModalOpen(false)}
+        onCheckNow={() => {
+          setExportModalOpen(false);
+          setReviewModalIndex(0);
+        }}
+        onDownload={() => {
+          setExportModalOpen(false);
+          showToast(
+            "Court Pack (.zip) created: /01_Immutable_Evidence_And_BSA63/ + /02_AI_Triage_And_Review_Audit/"
+          );
+        }}
+      />
+
+      <ToastBanner message={toastMessage} />
     </div>
   );
 }
