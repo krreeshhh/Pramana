@@ -132,7 +132,7 @@ export function VaultTab({ activeCaseId, onToast }: VaultTabProps) {
       className="flex flex-col gap-4 lg:gap-5"
     >
       {/* Vault Action Bar (matches Stitch Original Files header) */}
-      <div className="flex flex-wrap items-center justify-end gap-3">
+      <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3">
         <div className="bg-white border border-[#EAECEF] shadow-soft rounded-full px-4 py-2 flex items-center gap-2 font-mono text-xs text-zinc-600">
           <Lock className="w-3.5 h-3.5 text-zinc-500" />
           <span>Read-Only Evidence Vault</span>
@@ -151,7 +151,7 @@ export function VaultTab({ activeCaseId, onToast }: VaultTabProps) {
 
       {/* Original Locked Files Card */}
       <section className="bg-white border border-[#EAECEF] rounded-[24px] shadow-soft overflow-hidden">
-        <div className="px-6 sm:px-8 py-5 flex flex-wrap items-start justify-between gap-4">
+        <div className="px-4 sm:px-8 py-5 flex flex-wrap items-start justify-between gap-4">
           <div>
             <h2 className="text-lg font-bold text-[#18181B]">
               Original Locked Files (SHA-256 Vault)
@@ -167,7 +167,57 @@ export function VaultTab({ activeCaseId, onToast }: VaultTabProps) {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Card List (< md) */}
+        <div className="flex flex-col gap-3 px-4 pb-5 md:hidden">
+          {vaultFiles.map((file) => {
+            const isImage = file.type.toLowerCase().includes("screenshot");
+            return (
+              <div
+                key={`mobile-vault-${file.name}-${file.sha256}`}
+                onClick={() =>
+                  setSelectedFileName((prev) =>
+                    prev === file.name ? null : file.name
+                  )
+                }
+                className={`rounded-2xl p-4 border transition-colors cursor-pointer flex flex-col gap-2 ${
+                  selectedFileName === file.name
+                    ? "bg-[#FFF2ED]/60 border-[#F25C2A]"
+                    : "bg-[#F8F9FA] border-[#EAECEF]"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    {isImage ? (
+                      <ImageIcon className="w-4 h-4 text-zinc-500 shrink-0" />
+                    ) : (
+                      <FileText className="w-4 h-4 text-zinc-500 shrink-0" />
+                    )}
+                    <span className="text-xs font-bold text-[#18181B] truncate">
+                      {file.name}
+                    </span>
+                  </div>
+                  <span
+                    className={`font-mono text-[10px] font-medium px-2.5 py-0.5 rounded-full shrink-0 ${
+                      TONE_CLASSES[file.safetyTone]
+                    }`}
+                  >
+                    {file.safetyNote}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-zinc-500">
+                  <span>{file.type}</span>
+                  <span className="font-mono">{file.intakeTime}</span>
+                </div>
+                <div className="font-mono text-[11px] text-zinc-600 truncate">
+                  SHA-256: {file.sha256}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Desktop & Tablet Table (>= md) */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-[#F8F9FA] border-y border-[#EAECEF] font-mono text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">
@@ -236,7 +286,7 @@ export function VaultTab({ activeCaseId, onToast }: VaultTabProps) {
       </section>
 
       {/* Each File's Summary Section */}
-      <section className="bg-white border border-[#EAECEF] rounded-[24px] p-6 sm:p-8 shadow-soft flex flex-col gap-5">
+      <section className="bg-white border border-[#EAECEF] rounded-[24px] p-4 sm:p-6 md:p-8 shadow-soft flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-[#18181B]">

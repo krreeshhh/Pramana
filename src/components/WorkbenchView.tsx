@@ -197,12 +197,12 @@ export function WorkbenchView({
       {/* TOP NAVIGATION BAR (Matches Stitch Screenshots) */}
       <header className="flex flex-wrap items-center justify-between gap-3 shrink-0">
         {/* Left: Brand Pill + Back to Cases Button */}
-        <div className="flex items-center gap-2.5">
+        <div className="order-1 flex items-center gap-2">
           <button
             type="button"
             onClick={onBackToCases}
             title="Back to Case List"
-            className="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-soft border border-[#EAECEF] cursor-pointer hover:border-zinc-300 transition-all"
+            className="flex items-center gap-2 bg-white px-3.5 sm:px-4 py-2 rounded-full shadow-soft border border-[#EAECEF] cursor-pointer hover:border-zinc-300 transition-all"
           >
             <span className="w-2 h-2 rounded-full bg-[#F25C2A]" />
             <span className="font-bold text-xs tracking-tight text-zinc-900">
@@ -216,17 +216,17 @@ export function WorkbenchView({
             whileTap={{ scale: 0.97 }}
             type="button"
             onClick={onBackToCases}
-            className="px-3.5 py-2 rounded-full bg-white hover:bg-zinc-50 border border-[#EAECEF] shadow-soft text-xs font-medium text-zinc-800 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            className="px-3 sm:px-3.5 py-2 rounded-full bg-white hover:bg-zinc-50 border border-[#EAECEF] shadow-soft text-xs font-medium text-zinc-800 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
             <ArrowLeft className="w-3.5 h-3.5 text-zinc-500" />
             <span>All Cases</span>
           </motion.button>
         </div>
 
-        {/* Center: Floating White Pill Navigation Tabs */}
+        {/* Center: Floating White Pill Navigation Tabs (Full width row on mobile & tablet) */}
         <nav
           aria-label="Main Menu"
-          className="bg-white p-1.5 rounded-full shadow-soft border border-[#EAECEF] flex items-center gap-1 overflow-x-auto max-w-full"
+          className="order-3 xl:order-2 w-full xl:w-auto bg-white p-1.5 rounded-full shadow-soft border border-[#EAECEF] flex items-center gap-1 overflow-x-auto no-scrollbar"
         >
           {NAV_TABS.map((tab) => {
             const isActive = activeTab === tab.id;
@@ -288,7 +288,7 @@ export function WorkbenchView({
         {/* Right: Officer Profile Pill */}
         <div
           onClick={onBackToCases}
-          className="bg-white pl-2 pr-4 py-1.5 rounded-full shadow-soft border border-[#EAECEF] flex items-center gap-2.5 cursor-pointer hover:border-zinc-300 transition-colors"
+          className="order-2 xl:order-3 bg-white pl-2 pr-3 sm:pr-4 py-1.5 rounded-full shadow-soft border border-[#EAECEF] flex items-center gap-2 sm:gap-2.5 cursor-pointer hover:border-zinc-300 transition-colors"
         >
           <div className="w-7 h-7 rounded-full bg-[#18181B] text-white font-bold text-[11px] flex items-center justify-center">
             {officerInitials}
@@ -393,8 +393,8 @@ export function WorkbenchView({
               exit="exit"
               className="flex-1 flex flex-col gap-6"
             >
-              {/* TOP ROW: 3 EQUAL COLUMNS (Matches Stitch overview.jpg) */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+              {/* TOP ROW: 3 EQUAL COLUMNS on XL, 2+1 on Tablet, 1-col on Mobile */}
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6 items-stretch">
                 {/* COLUMN 1: EXHIBIT VAULT */}
                 <section className="bg-white rounded-[24px] p-6 shadow-soft border border-[#EAECEF] flex flex-col justify-between gap-5">
                   <div>
@@ -582,7 +582,7 @@ export function WorkbenchView({
                 </section>
 
                 {/* COLUMN 3: LOOK FIRST, AI SECOND (2 Stacked Full-Width Cards) */}
-                <section className="bg-white rounded-[24px] p-6 shadow-soft border border-[#EAECEF] flex flex-col justify-between gap-4">
+                <section className="md:col-span-2 xl:col-span-1 bg-white rounded-[24px] p-5 sm:p-6 shadow-soft border border-[#EAECEF] flex flex-col justify-between gap-4">
                   <div className="flex items-center justify-between gap-2">
                     <h2 className="text-base font-bold text-zinc-900 truncate">
                       Look First, AI Second
@@ -644,15 +644,15 @@ export function WorkbenchView({
                 </section>
               </div>
 
-              {/* BOTTOM ROW: FULL-WIDTH MISMATCHES & ITEMS TO CHECK TABLE */}
-              <section className="flex-1 bg-white rounded-[24px] p-6 shadow-soft border border-[#EAECEF] flex flex-col gap-4">
+              {/* BOTTOM ROW: FULL-WIDTH MISMATCHES & ITEMS TO CHECK */}
+              <section className="flex-1 bg-white rounded-[24px] p-4 sm:p-6 shadow-soft border border-[#EAECEF] flex flex-col gap-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <h2 className="text-base font-bold text-zinc-900">
                     Mismatches &amp; Items to Check
                   </h2>
 
-                  <div className="flex items-center gap-2">
-                    <div className="relative flex-1 sm:w-56">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="relative flex-1 min-w-[160px] sm:w-56">
                       <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         ref={searchInputRef}
@@ -674,7 +674,88 @@ export function WorkbenchView({
                   </div>
                 </div>
 
-                <div className="overflow-x-auto">
+                {/* Mobile Card List (< md) */}
+                <div className="flex flex-col gap-3 md:hidden">
+                  {filteredItems.map((item) => {
+                    const realIdx = triageItems.findIndex(
+                      (x) => x.id === item.id
+                    );
+                    const isPending =
+                      item.status === "Needs Check" ||
+                      item.status === "Stopped";
+
+                    let statusDot = "bg-[#F25C2A]";
+                    let statusText = "text-[#F25C2A] font-semibold";
+                    if (
+                      item.status === "Verified" ||
+                      item.status === "Corrected"
+                    ) {
+                      statusDot = "bg-sky-500";
+                      statusText = "text-sky-700 font-semibold";
+                    } else if (item.status === "Stopped") {
+                      statusDot = "bg-zinc-400";
+                      statusText = "text-zinc-600 font-semibold";
+                    } else if (item.status === "Rejected") {
+                      statusDot = "bg-rose-500";
+                      statusText = "text-rose-700 font-semibold";
+                    }
+
+                    return (
+                      <div
+                        key={`mobile-${item.id}`}
+                        onClick={() => onOpenReviewModal(realIdx)}
+                        className="rounded-2xl bg-[#F8F9FA] border border-[#EAECEF] p-4 flex flex-col gap-2.5 cursor-pointer active:scale-[0.99] transition-transform"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-xs font-bold text-zinc-800">
+                              {item.id}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full bg-white border border-[#EAECEF] text-[10px] font-semibold text-zinc-600">
+                              {item.sourceType}
+                            </span>
+                          </div>
+                          <span
+                            className={`inline-flex items-center gap-1.5 text-[11px] ${statusText}`}
+                          >
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full ${statusDot}`}
+                            />
+                            {item.status}
+                          </span>
+                        </div>
+
+                        <div className="font-mono text-xs font-bold text-zinc-900 truncate">
+                          {item.source}
+                        </div>
+
+                        <p className="text-xs text-zinc-600 leading-snug">
+                          {item.stateLabel} — {item.detail}
+                        </p>
+
+                        <div className="pt-1 flex justify-end">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onOpenReviewModal(realIdx);
+                            }}
+                            className={`px-4 py-1.5 rounded-full text-[11px] font-semibold cursor-pointer ${
+                              isPending
+                                ? "bg-[#18181B] text-white"
+                                : "bg-white border border-[#EAECEF] text-zinc-700"
+                            }`}
+                          >
+                            Check
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop & Tablet Table (>= md) */}
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-[#EAECEF] text-[11px] font-mono font-semibold text-zinc-400 uppercase tracking-wider">

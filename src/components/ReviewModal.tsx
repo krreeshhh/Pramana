@@ -84,7 +84,7 @@ export function ReviewModal({
             animate="animate"
             exit="exit"
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-[28px] max-w-3xl w-full p-6 shadow-float border border-[#EAECEF] max-h-[92vh] overflow-y-auto"
+            className="bg-white rounded-[24px] sm:rounded-[28px] max-w-3xl w-full p-4 sm:p-6 shadow-float border border-[#EAECEF] max-h-[92vh] overflow-y-auto"
           >
             <div className="flex items-start justify-between gap-4 pb-4 border-b border-zinc-100">
               <div>
@@ -107,7 +107,7 @@ export function ReviewModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-zinc-600 cursor-pointer"
+                className="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-zinc-600 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>

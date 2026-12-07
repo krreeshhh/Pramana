@@ -174,7 +174,7 @@ export default function HomePage() {
       : null;
 
   return (
-    <div className="min-h-screen w-screen overflow-x-hidden bg-[#F4F5F7]">
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#F4F5F7]">
       <ComplianceBar activeCaseId={activeCase.id} />
 
       <AnimatePresence mode="wait">

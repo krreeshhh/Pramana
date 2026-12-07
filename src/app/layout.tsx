@@ -26,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-screen w-screen overflow-x-hidden bg-[#F4F5F7] text-[#18181B] font-sans">
+      <body className="min-h-screen w-full overflow-x-hidden bg-[#F4F5F7] text-[#18181B] font-sans">
         {children}
       </body>
     </html>

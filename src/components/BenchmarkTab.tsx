@@ -166,7 +166,7 @@ export function BenchmarkTab() {
             Offline Deterministic Verification
           </span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
           <div className="p-4 rounded-2xl bg-[#F8F9FA] border border-[#EAECEF]">
             <div className="text-xl font-extrabold text-zinc-900">0 of 48</div>
             <div className="text-[11px] text-zinc-500 mt-1">

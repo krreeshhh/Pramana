@@ -67,7 +67,7 @@ export function ExportModal({
             animate="animate"
             exit="exit"
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-[28px] max-w-2xl w-full p-6 shadow-float border border-[#EAECEF] max-h-[92vh] overflow-y-auto"
+            className="bg-white rounded-[24px] sm:rounded-[28px] max-w-2xl w-full p-4 sm:p-6 shadow-float border border-[#EAECEF] max-h-[92vh] overflow-y-auto"
           >
             <div className="flex items-start justify-between gap-4 pb-4 border-b border-zinc-100">
               <div>
@@ -86,7 +86,7 @@ export function ExportModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-zinc-600 cursor-pointer"
+                className="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-zinc-600 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -103,7 +103,7 @@ export function ExportModal({
                 </div>
               </div>
             ) : (
-              <div className="mt-4 p-3.5 rounded-2xl bg-[#FFF2ED] border border-[#F25C2A]/30 flex items-center justify-between gap-3">
+              <div className="mt-4 p-3.5 rounded-2xl bg-[#FFF2ED] border border-[#F25C2A]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="text-xs text-zinc-800">
                   <strong className="text-[#F25C2A]">Download Locked:</strong>{" "}
                   <span>{pendingCount} flagged item(s)</span> still need an

@@ -162,7 +162,7 @@ export function CasesView({
         variants={staggerContainer}
         initial="initial"
         animate="animate"
-        className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5"
+        className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 lg:gap-5"
       >
         {cases.map((c) => (
           <motion.div
