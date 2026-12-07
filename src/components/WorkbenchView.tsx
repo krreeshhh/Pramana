@@ -66,7 +66,6 @@ const FILTER_CYCLE: QueueFilter[] = [
 
 const NAV_TABS: { id: WorkbenchTab; label: string }[] = [
   { id: "Overview", label: "Overview" },
-  { id: "Contradictions", label: "Mismatches" },
   { id: "Evidence Vault", label: "Original Files" },
   { id: "Timeline", label: "Time Order" },
   { id: "Benchmark", label: "Why Pramana (Test)" },
@@ -184,7 +183,7 @@ export function WorkbenchView({
       initial="initial"
       animate="animate"
       exit="exit"
-      className="w-full min-h-[calc(100vh-36px)] bg-[#F4F5F7] px-4 sm:px-6 lg:px-10 py-5 flex flex-col gap-6 max-w-[1480px] mx-auto"
+      className="w-full min-h-[calc(100vh-36px)] bg-[#F4F5F7] px-4 sm:px-6 lg:px-8 py-5 flex flex-col gap-5"
     >
       {/* TOP NAVIGATION BAR (Matches Stitch Screenshots) */}
       <header className="flex flex-wrap items-center justify-between gap-3 shrink-0">
@@ -359,7 +358,7 @@ export function WorkbenchView({
               initial="initial"
               animate="animate"
               exit="exit"
-              className="flex flex-col gap-6"
+              className="flex-1 flex flex-col gap-6"
             >
               {/* TOP ROW: 3 EQUAL COLUMNS (Matches Stitch overview.jpg) */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
@@ -613,7 +612,7 @@ export function WorkbenchView({
               </div>
 
               {/* BOTTOM ROW: FULL-WIDTH MISMATCHES & ITEMS TO CHECK TABLE */}
-              <section className="bg-white rounded-[24px] p-6 shadow-soft border border-[#EAECEF] flex flex-col gap-4">
+              <section className="flex-1 bg-white rounded-[24px] p-6 shadow-soft border border-[#EAECEF] flex flex-col gap-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <h2 className="text-base font-bold text-zinc-900">
                     Mismatches &amp; Items to Check
