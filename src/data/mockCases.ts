@@ -257,6 +257,14 @@ export const VAULT_FILES: VaultFileItem[] = [
     safetyNote: "WhatsApp Compressed",
     safetyTone: "amber",
     intakeTime: "06 Dec 2026 09:30 IST",
+    summary:
+      "WhatsApp-compressed UPI payment screenshot claiming ₹45,000 sent to mule@okaxis under RRN 634019991204.",
+    extractedHighlights: [
+      "Amount: ₹45,000",
+      "RRN: 634019991204",
+      "OCR BBox Conf: 0.94",
+    ],
+    triageVerdict: "Contradicted — Bank CSV Row #19 shows ₹5,000",
   },
   {
     name: "upi_receipt_02.png",
@@ -265,6 +273,14 @@ export const VAULT_FILES: VaultFileItem[] = [
     safetyNote: "Original Intact",
     safetyTone: "emerald",
     intakeTime: "06 Dec 2026 09:31 IST",
+    summary:
+      "Original payment screenshot showing ₹45,000 transfer; OCR extracted RRN 63401928471B (1 char off from Row #42).",
+    extractedHighlights: [
+      "Amount: ₹45,000",
+      "RRN: 63401928471B (8 vs B)",
+      "OCR BBox Conf: 0.89",
+    ],
+    triageVerdict: "Possible OCR Misread — Verify Digit vs Row #42",
   },
   {
     name: "mule_account_ledger_03.csv",
@@ -273,6 +289,14 @@ export const VAULT_FILES: VaultFileItem[] = [
     safetyNote: "Bank Signed CSV",
     safetyTone: "emerald",
     intakeTime: "06 Dec 2026 09:32 IST",
+    summary:
+      "Bank-signed transaction ledger containing 240 structured rows used as the ground-truth corroboration source.",
+    extractedHighlights: [
+      "240 Ledger Rows",
+      "Row #42: ₹45,000 (634019284718)",
+      "Row #19: ₹5,000",
+    ],
+    triageVerdict: "Corroborated Ground-Truth Ledger",
   },
   {
     name: "ipdr_session_04.csv",
@@ -281,6 +305,14 @@ export const VAULT_FILES: VaultFileItem[] = [
     safetyNote: "Missing Source Port",
     safetyTone: "rose",
     intakeTime: "06 Dec 2026 09:33 IST",
+    summary:
+      "Telecom IPDR session log for public IPv4 103.21.124.88 at 09:51:12 IST without a translated source port.",
+    extractedHighlights: [
+      "IP: 103.21.124.88",
+      "Translated Port: NULL",
+      "Avg Candidates: 12.8",
+    ],
+    triageVerdict: "Blocked by CGNAT Source-Port Gate",
   },
   {
     name: "chat_export_01.txt",
@@ -289,6 +321,14 @@ export const VAULT_FILES: VaultFileItem[] = [
     safetyNote: "UTF-8 Verified",
     safetyTone: "emerald",
     intakeTime: "06 Dec 2026 09:34 IST",
+    summary:
+      "Hinglish WhatsApp chat export demanding ₹45,000 to arrest-warrant scammer UPI handle mule@okaxis.",
+    extractedHighlights: [
+      "Phone: +91-98110-44219 [79..94]",
+      "UPI: mule@okaxis [64..75]",
+      "₹45,000 [48..55]",
+    ],
+    triageVerdict: "Unverified Claim — Corroborated Handle Only",
   },
 ];
 
@@ -302,6 +342,14 @@ export const CASE_VAULT_PRESETS: Record<string, VaultFileItem[]> = {
       safetyNote: "Original Intact",
       safetyTone: "emerald",
       intakeTime: "05 Dec 2026 14:15 IST",
+      summary:
+        "HDFC NEFT payment advice screenshot showing ₹1,20,000 transfer with 1-digit UTR difference (3 vs 8).",
+      extractedHighlights: [
+        "UTR: HDFCN26340981234",
+        "Amount: ₹1,20,000",
+        "Bank Row #18: ...1284",
+      ],
+      triageVerdict: "1-Digit Typo — Needs Officer Check",
     },
     {
       name: "trading_app_wallet_02.png",
@@ -310,6 +358,13 @@ export const CASE_VAULT_PRESETS: Record<string, VaultFileItem[]> = {
       safetyNote: "WhatsApp Compressed",
       safetyTone: "amber",
       intakeTime: "05 Dec 2026 14:18 IST",
+      summary:
+        "Fake trading app dashboard screenshot displaying fabricated ₹4,80,000 wallet profit.",
+      extractedHighlights: [
+        "App Balance: ₹4,80,000",
+        "Bank Settlement: ₹0",
+      ],
+      triageVerdict: "Contradicted — App Mismatch",
     },
     {
       name: "scammer_call_rec_01.wav",
@@ -318,6 +373,13 @@ export const CASE_VAULT_PRESETS: Record<string, VaultFileItem[]> = {
       safetyNote: "Offline ASR Ready",
       safetyTone: "emerald",
       intakeTime: "05 Dec 2026 14:22 IST",
+      summary:
+        "16kHz mono call recording; offline Whisper ASR transcribed urgent UPI transfer demand at [00:12–00:18].",
+      extractedHighlights: [
+        "Segment: 00:12–00:18",
+        "Transcript: '...transfer 45k to mule UPI now...'",
+      ],
+      triageVerdict: "Audio Clue Only — Officer Must Listen",
     },
     {
       name: "whatsapp_voice_note_02.mp3",
@@ -326,6 +388,13 @@ export const CASE_VAULT_PRESETS: Record<string, VaultFileItem[]> = {
       safetyNote: "Officer Verified",
       safetyTone: "emerald",
       intakeTime: "05 Dec 2026 14:25 IST",
+      summary:
+        "WhatsApp voice note demanding ₹1.2L margin fee before 5 PM; reviewed and verified by officer.",
+      extractedHighlights: [
+        "Segment: 00:04–00:19",
+        "Transcript: '...pay ₹1.2L margin fee...'",
+      ],
+      triageVerdict: "Verified by Officer",
     },
   ],
   "CYB-2026-0401": [
@@ -336,6 +405,14 @@ export const CASE_VAULT_PRESETS: Record<string, VaultFileItem[]> = {
       safetyNote: "DVR Clock ±4m",
       safetyTone: "amber",
       intakeTime: "04 Dec 2026 09:55 IST",
+      summary:
+        "1080p H.264 ATM booth CCTV clip; OpenCV detected person/face at Frame #1850 (01:14) with uncalibrated DVR clock (±4m).",
+      extractedHighlights: [
+        "Frame #1850 (01:14)",
+        "DVR Drift: ±4 min",
+        "1080p H.264",
+      ],
+      triageVerdict: "CCTV Clue Only — Not Standalone ID Proof",
     },
     {
       name: "kyc_screen_capture_02.mp4",
@@ -344,6 +421,13 @@ export const CASE_VAULT_PRESETS: Record<string, VaultFileItem[]> = {
       safetyNote: "Original Intact",
       safetyTone: "emerald",
       intakeTime: "04 Dec 2026 09:58 IST",
+      summary:
+        "Screen recording of SIM-swap KYC flow; frame OCR extracted eSIM activation prompt at Frame #412 (00:22).",
+      extractedHighlights: [
+        "Frame #412 (00:20–00:25)",
+        "Frame OCR: eSIM OTP Prompt",
+      ],
+      triageVerdict: "Video Frame OCR — Needs Officer Check",
     },
     {
       name: "telecom_ivr_call_03.wav",
@@ -352,6 +436,13 @@ export const CASE_VAULT_PRESETS: Record<string, VaultFileItem[]> = {
       safetyNote: "Offline ASR Ready",
       safetyTone: "emerald",
       intakeTime: "04 Dec 2026 10:00 IST",
+      summary:
+        "Telecom support call audio; offline ASR extracted eSIM activation confirmation at [00:24–00:39].",
+      extractedHighlights: [
+        "Segment: 00:24–00:39",
+        "Transcript: '...confirming eSIM activation...'",
+      ],
+      triageVerdict: "Audio Clue Only — Needs Officer Check",
     },
     {
       name: "sim_swap_upi_04.png",
@@ -360,6 +451,13 @@ export const CASE_VAULT_PRESETS: Record<string, VaultFileItem[]> = {
       safetyNote: "Original Intact",
       safetyTone: "emerald",
       intakeTime: "04 Dec 2026 10:05 IST",
+      summary:
+        "UPI transaction screenshot claiming ₹62,500 transfer under RRN 633811029384.",
+      extractedHighlights: [
+        "RRN: 633811029384",
+        "Amount: ₹62,500",
+      ],
+      triageVerdict: "Contradicted — Not Found in Bank Statement",
     },
   ],
 };

@@ -66,6 +66,7 @@ export function VaultTab({ activeCaseId, onToast }: VaultTabProps) {
   }, [activeCaseId]);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isHashing, setIsHashing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -104,6 +105,13 @@ export function VaultTab({ activeCaseId, onToast }: VaultTabProps) {
         safetyNote: "Original Intact",
         safetyTone: "emerald" as const,
         intakeTime: nowLabel,
+        summary: `Newly locked ${inferFileType(f.name).toLowerCase()} (${formatFileSize(f.size)}) ingested into read-only SHA-256 vault.`,
+        extractedHighlights: [
+          `Size: ${formatFileSize(f.size)}`,
+          "Read-Only Copy",
+          "SHA-256 Verified",
+        ],
+        triageVerdict: "Queued for Offline Extraction",
       }))
     );
 
@@ -179,7 +187,16 @@ export function VaultTab({ activeCaseId, onToast }: VaultTabProps) {
                 return (
                   <tr
                     key={`${file.name}-${file.sha256}`}
-                    className="hover:bg-zinc-50/70 transition-colors"
+                    onClick={() =>
+                      setSelectedFileName((prev) =>
+                        prev === file.name ? null : file.name
+                      )
+                    }
+                    className={`cursor-pointer transition-colors ${
+                      selectedFileName === file.name
+                        ? "bg-[#FFF2ED]/60"
+                        : "hover:bg-zinc-50/70"
+                    }`}
                   >
                     <td className="py-4 pl-6 sm:pl-8 pr-4 font-medium text-[#18181B]">
                       <div className="flex items-center gap-3">
@@ -215,6 +232,99 @@ export function VaultTab({ activeCaseId, onToast }: VaultTabProps) {
               })}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      {/* Each File's Summary Section */}
+      <section className="bg-white border border-[#EAECEF] rounded-[24px] p-6 sm:p-8 shadow-soft flex flex-col gap-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-[#18181B]">
+              Each File&apos;s Summary
+            </h2>
+            <p className="text-xs text-zinc-500 mt-0.5">
+              Non-evidentiary offline extraction summary, key entities, and
+              triage verdict for every file in {activeCaseId}. Click a row above
+              to highlight its card.
+            </p>
+          </div>
+          {selectedFileName && (
+            <button
+              type="button"
+              onClick={() => setSelectedFileName(null)}
+              className="px-3 py-1 rounded-full bg-[#FFF2ED] text-[#F25C2A] text-xs font-bold cursor-pointer"
+            >
+              Showing: {selectedFileName} ×
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {vaultFiles.map((file) => {
+            const isSelected = selectedFileName === file.name;
+            const isImage = file.type.toLowerCase().includes("screenshot");
+            return (
+              <article
+                key={`summary-${file.name}-${file.sha256}`}
+                onClick={() =>
+                  setSelectedFileName((prev) =>
+                    prev === file.name ? null : file.name
+                  )
+                }
+                className={`rounded-2xl p-5 border transition-all cursor-pointer flex flex-col justify-between gap-3 ${
+                  isSelected
+                    ? "bg-[#FFF2ED]/50 border-[#F25C2A] ring-2 ring-[#F25C2A]/30"
+                    : "bg-[#F8F9FA] border-[#EAECEF] hover:border-zinc-300"
+                }`}
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      {isImage ? (
+                        <ImageIcon className="w-4 h-4 text-[#F25C2A] shrink-0" />
+                      ) : (
+                        <FileText className="w-4 h-4 text-[#F25C2A] shrink-0" />
+                      )}
+                      <span className="text-xs font-bold text-[#18181B] truncate">
+                        {file.name}
+                      </span>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full bg-white border border-[#EAECEF] font-mono text-[10px] font-semibold text-zinc-600 shrink-0">
+                      {file.type}
+                    </span>
+                  </div>
+
+                  <p className="text-xs text-zinc-600 leading-relaxed">
+                    {file.summary ??
+                      `Locked read-only in SHA-256 vault (${file.safetyNote}).`}
+                  </p>
+
+                  {file.extractedHighlights &&
+                    file.extractedHighlights.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {file.extractedHighlights.map((hl) => (
+                          <span
+                            key={hl}
+                            className="px-2 py-0.5 rounded-lg bg-white border border-[#EAECEF] font-mono text-[10px] text-zinc-700"
+                          >
+                            {hl}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                </div>
+
+                <div className="pt-2.5 border-t border-zinc-200/70 flex items-center justify-between gap-2 text-[11px]">
+                  <span className="font-semibold text-[#18181B] truncate">
+                    {file.triageVerdict ?? file.safetyNote}
+                  </span>
+                  <span className="font-mono text-[10px] text-zinc-400 shrink-0">
+                    {file.sha256.slice(0, 10)}…
+                  </span>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
 

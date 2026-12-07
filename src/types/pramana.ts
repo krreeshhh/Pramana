@@ -84,4 +84,7 @@ export interface VaultFileItem {
   safetyNote: string;
   safetyTone: "amber" | "emerald" | "rose";
   intakeTime: string;
+  summary?: string;
+  extractedHighlights?: string[];
+  triageVerdict?: string;
 }
