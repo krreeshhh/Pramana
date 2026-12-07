@@ -5,35 +5,22 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
   ArrowLeft,
-  BarChart3,
-  Bell,
-  CalendarClock,
   Check,
   CheckCircle2,
   ChevronDown,
   Eye,
-  FileCheck2,
-  FolderOpen,
-  HelpCircle,
   Landmark,
-  Laptop,
-  Layers,
-  LayoutGrid,
   Lock,
-  MessageSquareQuote,
   Plus,
   Radio,
   ScanLine,
   Search,
-  Server,
   ShieldAlert,
-  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
 } from "lucide-react";
 import {
   CaseDirectoryItem,
-  ComputeMode,
   OverrideStats,
   QueueFilter,
   TriageItem,
@@ -109,7 +96,6 @@ export function WorkbenchView({
   onToast,
 }: WorkbenchViewProps) {
   const [activeTab, setActiveTab] = useState<WorkbenchTab>("Overview");
-  const [computeMode, setComputeMode] = useState<ComputeMode>("laptop");
   const [currentFilter, setCurrentFilter] = useState<QueueFilter>("ALL");
   const [selectedBatch, setSelectedBatch] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -154,20 +140,6 @@ export function WorkbenchView({
     const idx = FILTER_CYCLE.indexOf(currentFilter);
     const next = FILTER_CYCLE[(idx + 1) % FILTER_CYCLE.length];
     handleFilterQueue(next);
-  };
-
-  const handleComputeMode = (mode: ComputeMode) => {
-    setComputeMode(mode);
-    if (mode === "station") {
-      onToast("Switched to Station Wi-Fi Server (Voice, CCTV & Q&A active)");
-    } else {
-      onToast("Switched to Single Offline Laptop Mode");
-    }
-  };
-
-  const handleFocusSearch = () => {
-    handleSwitchTab("Overview");
-    setTimeout(() => searchInputRef.current?.focus(), 60);
   };
 
   const rawLotCounts = VELOCITY_DATA.map((d) => {
@@ -305,7 +277,7 @@ export function WorkbenchView({
                 Pramana
               </span>
               <span className="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-zinc-100 text-zinc-500">
-                v2.6
+                v0.1
               </span>
             </div>
           </div>
@@ -348,11 +320,6 @@ export function WorkbenchView({
                   />
                 )}
                 <span className="relative z-10">{tab.label}</span>
-                {tab.id === "Contradictions" && (
-                  <span className="relative z-10 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-[#FFF2ED] text-[#F25C2A]">
-                    {pendingCount}
-                  </span>
-                )}
               </button>
             );
           })}
@@ -365,42 +332,8 @@ export function WorkbenchView({
           </button>
         </nav>
 
-        {/* Right: Status & Officer Profile */}
+        {/* Right: Officer Profile */}
         <div className="flex items-center gap-2.5">
-          <div className="bg-white p-1.5 rounded-full shadow-soft border border-[#EAECEF] flex items-center gap-1">
-            <button
-              type="button"
-              onClick={handleFocusSearch}
-              title="Search numbers, names, or files"
-              className="w-8 h-8 rounded-full hover:bg-zinc-100 flex items-center justify-center text-zinc-700 transition-colors cursor-pointer"
-            >
-              <Search className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenReviewModal(nextPendingIndex)}
-              title="Items waiting for officer check"
-              className="relative w-8 h-8 rounded-full hover:bg-zinc-100 flex items-center justify-center text-zinc-700 transition-colors cursor-pointer"
-            >
-              <Bell className="w-4 h-4" />
-              {pendingCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#F25C2A]" />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                onToast(
-                  "Offline Mode Active — No case data leaves this computer"
-                )
-              }
-              title="Offline Safety Status"
-              className="w-8 h-8 rounded-full hover:bg-zinc-100 flex items-center justify-center text-emerald-600 transition-colors cursor-pointer"
-            >
-              <ShieldCheck className="w-4 h-4" />
-            </button>
-          </div>
-
           <div
             onClick={onBackToCases}
             className="bg-white pl-2 pr-3.5 py-1.5 rounded-full shadow-soft border border-[#EAECEF] flex items-center gap-2.5 cursor-pointer hover:border-zinc-300 transition-colors"
@@ -421,181 +354,9 @@ export function WorkbenchView({
         </div>
       </header>
 
-      {/* MAIN BODY: LEFT VERTICAL ICON RAIL + RIGHT BENTO CONTENT */}
+      {/* MAIN BODY */}
       <div className="flex flex-1 gap-3 sm:gap-4 lg:gap-5 items-start">
-        {/* LEFT VERTICAL ICON RAIL */}
-        <aside
-          aria-label="Quick Tools"
-          className="flex flex-col justify-between items-center w-[52px] shrink-0 sticky top-4 gap-3"
-        >
-          {/* Top Capsule: Laptop vs Station Server Toggle */}
-          <div className="bg-white p-1.5 rounded-full shadow-soft border border-[#EAECEF] flex flex-col items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => handleComputeMode("laptop")}
-              title="Single Offline Laptop Mode"
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
-                computeMode === "laptop"
-                  ? "bg-zinc-100 text-zinc-900"
-                  : "text-zinc-400 hover:text-zinc-800 hover:bg-zinc-50"
-              }`}
-            >
-              <Laptop className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleComputeMode("station")}
-              title="Police Station Wi-Fi Server Mode (Audio, CCTV & Q&A)"
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
-                computeMode === "station"
-                  ? "bg-[#18181B] text-white"
-                  : "text-zinc-400 hover:text-zinc-800 hover:bg-zinc-50"
-              }`}
-            >
-              <Server className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Middle Capsule: Primary Views */}
-          <div className="bg-white p-1.5 rounded-full shadow-soft border border-[#EAECEF] flex flex-col items-center gap-1.5">
-            {(
-              [
-                {
-                  tab: "Overview" as WorkbenchTab,
-                  icon: LayoutGrid,
-                  title: "Case Overview",
-                },
-                {
-                  tab: "Timeline" as WorkbenchTab,
-                  icon: CalendarClock,
-                  title: "Time Order Check",
-                },
-              ] as const
-            ).map(({ tab, icon: Icon, title }) => {
-              const active =
-                activeTab === tab ||
-                (tab === "Overview" && activeTab === "Contradictions");
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => handleSwitchTab(tab)}
-                  title={title}
-                  className={`relative w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-                    active
-                      ? "text-white"
-                      : "text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100"
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="activeRailPill"
-                      transition={{
-                        type: "spring",
-                        stiffness: 420,
-                        damping: 32,
-                      }}
-                      className="absolute inset-0 rounded-full bg-[#18181B] shadow-xs"
-                    />
-                  )}
-                  <Icon className="w-4 h-4 relative z-10" />
-                </button>
-              );
-            })}
-
-            <button
-              type="button"
-              onClick={() => onOpenReviewModal(nextPendingIndex)}
-              title="Check Original File First"
-              className="w-9 h-9 rounded-full text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 flex items-center justify-center transition-all cursor-pointer"
-            >
-              <Eye className="w-4 h-4" />
-            </button>
-
-            {(
-              [
-                {
-                  tab: "Evidence Vault" as WorkbenchTab,
-                  icon: FileCheck2,
-                  title: "Original Locked Files",
-                },
-                {
-                  tab: "Benchmark" as WorkbenchTab,
-                  icon: BarChart3,
-                  title: "Synthetic Test Comparison (Scene 3 & 5)",
-                },
-                {
-                  tab: "Read-Only Q&A" as WorkbenchTab,
-                  icon: MessageSquareQuote,
-                  title: "Ask Questions About Verified Facts",
-                },
-              ] as const
-            ).map(({ tab, icon: Icon, title }) => {
-              const active = activeTab === tab;
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => handleSwitchTab(tab)}
-                  title={title}
-                  className={`relative w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-                    active
-                      ? "text-white"
-                      : "text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100"
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="activeRailPill"
-                      transition={{
-                        type: "spring",
-                        stiffness: 420,
-                        damping: 32,
-                      }}
-                      className="absolute inset-0 rounded-full bg-[#18181B] shadow-xs"
-                    />
-                  )}
-                  <Icon className="w-4 h-4 relative z-10" />
-                </button>
-              );
-            })}
-
-            <button
-              type="button"
-              onClick={onOpenExportModal}
-              title="Download Court Folder"
-              className="w-9 h-9 rounded-full text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 flex items-center justify-center transition-all cursor-pointer"
-            >
-              <Layers className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Bottom Capsule: Help & Switch Case */}
-          <div className="bg-white p-1.5 rounded-full shadow-soft border border-[#EAECEF] flex flex-col items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() =>
-                onToast(
-                  "All original files are safe and unchanged (SHA-256 verified)"
-                )
-              }
-              title="Check File Safety"
-              className="w-9 h-9 rounded-full text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 flex items-center justify-center transition-all cursor-pointer"
-            >
-              <HelpCircle className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={onBackToCases}
-              title="Change Case"
-              className="w-9 h-9 rounded-full text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 flex items-center justify-center transition-all cursor-pointer"
-            >
-              <FolderOpen className="w-4 h-4" />
-            </button>
-          </div>
-        </aside>
-
-        {/* RIGHT MAIN WORKSPACE */}
+        {/* MAIN WORKSPACE */}
         <main className="flex-1 flex flex-col gap-4 lg:gap-5 min-w-0">
           {/* GREETING & ACTIVE CASE HEADER ROW */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 px-0.5">
@@ -611,25 +372,12 @@ export function WorkbenchView({
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#EAECEF] shadow-2xs text-xs font-semibold text-zinc-700 whitespace-nowrap">
-                {computeMode === "station" ? (
-                  <>
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#F25C2A] animate-pulse" />
-                    Station Wi-Fi Server • LAN
-                  </>
-                ) : (
-                  <>
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    Airplane Mode • Safe
-                  </>
-                )}
-              </span>
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.97 }}
                 type="button"
                 onClick={onIngestExhibit}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-zinc-900 hover:text-white border border-[#EAECEF] shadow-2xs text-xs font-semibold text-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#18181B] hover:bg-zinc-800 text-white shadow-xs text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add New File
@@ -1478,7 +1226,9 @@ export function WorkbenchView({
               </motion.div>
             )}
 
-            {activeTab === "Evidence Vault" && <VaultTab key="vault" />}
+            {activeTab === "Evidence Vault" && (
+              <VaultTab key="vault" onToast={onToast} />
+            )}
             {activeTab === "Timeline" && <TimelineTab key="timeline" />}
             {activeTab === "Benchmark" && <BenchmarkTab key="benchmark" />}
             {activeTab === "Read-Only Q&A" && (
