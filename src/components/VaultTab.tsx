@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   CheckCircle2,
@@ -11,7 +11,7 @@ import {
   UploadCloud,
   X,
 } from "lucide-react";
-import { VAULT_FILES } from "@/data/mockCases";
+import { CASE_VAULT_PRESETS, VAULT_FILES } from "@/data/mockCases";
 import { VaultFileItem } from "@/types/pramana";
 import { modalBackdrop, modalCard, tabTransition } from "@/lib/animations";
 
@@ -22,6 +22,7 @@ const TONE_CLASSES = {
 };
 
 interface VaultTabProps {
+  activeCaseId: string;
   onToast?: (msg: string) => void;
 }
 
@@ -55,8 +56,14 @@ async function computeSha256Preview(file: File): Promise<string> {
   }
 }
 
-export function VaultTab({ onToast }: VaultTabProps) {
-  const [vaultFiles, setVaultFiles] = useState<VaultFileItem[]>(VAULT_FILES);
+export function VaultTab({ activeCaseId, onToast }: VaultTabProps) {
+  const [vaultFiles, setVaultFiles] = useState<VaultFileItem[]>(
+    () => CASE_VAULT_PRESETS[activeCaseId] ?? VAULT_FILES
+  );
+
+  useEffect(() => {
+    setVaultFiles(CASE_VAULT_PRESETS[activeCaseId] ?? VAULT_FILES);
+  }, [activeCaseId]);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [isDragging, setIsDragging] = useState(false);

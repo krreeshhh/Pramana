@@ -61,6 +61,8 @@ export interface CaseDirectoryItem {
   contradictions: number;
   status: string;
   officerNotes: string;
+  modalities?: ("Images" | "Text" | "Audio" | "Video")[];
+  modalitySummary?: string;
 }
 
 export interface VelocityBatch {

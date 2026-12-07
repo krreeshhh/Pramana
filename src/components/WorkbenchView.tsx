@@ -49,11 +49,11 @@ const FILTER_LABELS: Record<QueueFilter, string> = {
   NEAR_MATCH: "1-Digit Typo",
   CONTRADICTED: "Mismatches",
   CGNAT_BLOCKED: "Shared IP",
-  MEDIA_LEAD: "Audio / CCTV",
+  MEDIA_LEAD: "Audio / Video",
   CORROBORATED: "Confirmed",
-  RECEIPT: "Screenshots",
-  LEDGER: "Bank Files",
-  IPDR: "IP / Audio",
+  RECEIPT: "Images",
+  LEDGER: "Text / CSV",
+  IPDR: "Audio / Video",
 };
 
 const FILTER_CYCLE: QueueFilter[] = [
@@ -126,14 +126,16 @@ export function WorkbenchView({
   const screenshotItems = triageItems.filter(
     (i) => i.sourceType === "Screenshot"
   );
-  const ledgerItems = triageItems.filter(
-    (i) => i.state === "CORROBORATED" || i.state === "CONTRADICTED"
-  );
-  const ipMediaItems = triageItems.filter(
+  const textItems = triageItems.filter(
     (i) =>
-      i.sourceType === "Mobile IP Log" ||
-      i.mediaKind === "audio" ||
-      i.mediaKind === "video"
+      i.mediaKind === "chat" ||
+      i.mediaKind === "ipdr" ||
+      i.sourceType === "Text / CSV" ||
+      i.sourceType === "Hinglish Chat" ||
+      i.sourceType === "Mobile IP Log"
+  );
+  const mediaItems = triageItems.filter(
+    (i) => i.mediaKind === "audio" || i.mediaKind === "video"
   );
 
   const pendingIndices = triageItems
@@ -160,7 +162,13 @@ export function WorkbenchView({
     if (currentFilter === "ALL") return true;
     if (currentFilter === "RECEIPT") return item.sourceType === "Screenshot";
     if (currentFilter === "LEDGER")
-      return item.state === "CORROBORATED" || item.state === "CONTRADICTED";
+      return (
+        item.mediaKind === "chat" ||
+        item.mediaKind === "ipdr" ||
+        item.sourceType === "Text / CSV" ||
+        item.sourceType === "Hinglish Chat" ||
+        item.sourceType === "Mobile IP Log"
+      );
     if (currentFilter === "CORROBORATED")
       return (
         item.state === "CORROBORATED" ||
@@ -168,11 +176,7 @@ export function WorkbenchView({
         item.status === "Corrected"
       );
     if (currentFilter === "IPDR")
-      return (
-        item.sourceType === "Mobile IP Log" ||
-        item.mediaKind === "audio" ||
-        item.mediaKind === "video"
-      );
+      return item.mediaKind === "audio" || item.mediaKind === "video";
     return item.state === currentFilter;
   });
 
@@ -373,7 +377,7 @@ export function WorkbenchView({
                           Exhibit Vault
                         </h2>
                         <p className="text-xs text-zinc-500 mt-0.5">
-                          Synthetic Test Dataset
+                          {activeCase.modalitySummary ?? "Synthetic Test Dataset"}
                         </p>
                       </div>
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F8F9FA] border border-[#EAECEF] font-mono text-[11px] font-semibold text-zinc-700 whitespace-nowrap shrink-0">
@@ -434,7 +438,7 @@ export function WorkbenchView({
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-[10px] font-medium text-zinc-500 truncate">
-                          Screenshots
+                          Images
                         </span>
                         <ScanLine className="w-3 h-3 text-zinc-400 shrink-0" />
                       </div>
@@ -454,13 +458,13 @@ export function WorkbenchView({
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-[10px] font-medium text-zinc-500 truncate">
-                          Bank CSV
+                          Text / CSV
                         </span>
                         <Landmark className="w-3 h-3 text-zinc-400 shrink-0" />
                       </div>
                       <div className="text-sm font-extrabold text-zinc-900">
-                        {ledgerItems.length}{" "}
-                        {ledgerItems.length === 1 ? "link" : "links"}
+                        {textItems.length}{" "}
+                        {textItems.length === 1 ? "file" : "files"}
                       </div>
                     </div>
 
@@ -474,13 +478,13 @@ export function WorkbenchView({
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-[10px] font-medium text-zinc-500 truncate">
-                          IP / Media
+                          Audio / Video
                         </span>
                         <Radio className="w-3 h-3 text-zinc-400 shrink-0" />
                       </div>
                       <div className="text-sm font-extrabold text-zinc-900">
-                        {ipMediaItems.length}{" "}
-                        {ipMediaItems.length === 1 ? "item" : "items"}
+                        {mediaItems.length}{" "}
+                        {mediaItems.length === 1 ? "clip" : "clips"}
                       </div>
                     </div>
                   </div>
@@ -694,8 +698,13 @@ export function WorkbenchView({
                               <td className="py-4 pr-4 font-mono font-semibold text-zinc-700 whitespace-nowrap">
                                 {item.id}
                               </td>
-                              <td className="py-4 px-4 font-mono text-zinc-800 whitespace-nowrap">
-                                {item.source}
+                              <td className="py-4 px-4 whitespace-nowrap">
+                                <div className="font-mono text-zinc-800">
+                                  {item.source}
+                                </div>
+                                <span className="inline-block mt-0.5 px-2 py-0.2 rounded-full bg-zinc-100 text-[10px] font-semibold text-zinc-600">
+                                  {item.sourceType}
+                                </span>
                               </td>
                               <td className="py-4 px-4 text-zinc-600">
                                 {item.stateLabel} — {item.detail}
@@ -738,7 +747,11 @@ export function WorkbenchView({
           )}
 
           {activeTab === "Evidence Vault" && (
-            <VaultTab key="vault" onToast={onToast} />
+            <VaultTab
+              key="vault"
+              activeCaseId={activeCase.id}
+              onToast={onToast}
+            />
           )}
           {activeTab === "Timeline" && <TimelineTab key="timeline" />}
           {activeTab === "Benchmark" && <BenchmarkTab key="benchmark" />}

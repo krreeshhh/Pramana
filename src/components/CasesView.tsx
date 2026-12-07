@@ -192,6 +192,26 @@ export function CasesView({
                 {c.title}
               </h3>
               <p className="text-[11px] text-zinc-500 mt-1">{c.category}</p>
+              {c.modalities && c.modalities.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
+                  {c.modalities.map((mod) => (
+                    <span
+                      key={mod}
+                      className={`px-2 py-0.5 rounded-full font-mono text-[10px] font-bold ${
+                        mod === "Video"
+                          ? "bg-indigo-50 text-indigo-700"
+                          : mod === "Audio"
+                          ? "bg-amber-50 text-amber-800"
+                          : mod === "Text"
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-zinc-100 text-zinc-800"
+                      }`}
+                    >
+                      {mod}
+                    </span>
+                  ))}
+                </div>
+              )}
               <p className="text-[11px] text-zinc-600 mt-2 bg-[#F8F9FA] px-2.5 py-1.5 rounded-xl border border-zinc-100">
                 {c.officerNotes}
               </p>
