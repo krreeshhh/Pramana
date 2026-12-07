@@ -12,6 +12,70 @@ export function BenchmarkTab() {
       exit="exit"
       className="flex flex-col gap-5"
     >
+      {/* Scene 1 & Scene 2 Visual Hook Row */}
+      <section className="grid grid-cols-1 md:grid-cols-12 gap-4">
+        {/* Scene 1: 0.23% Dark Hook Card */}
+        <div className="md:col-span-5 bg-[#09090B] text-white rounded-[24px] p-6 shadow-soft flex flex-col justify-between gap-3 border border-white/10">
+          <div className="flex items-center justify-between gap-2">
+            <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-zinc-300 font-mono text-[10px] font-semibold uppercase tracking-wider">
+              Karnataka IT Act (2020–Jul 2025)
+            </span>
+            <span className="text-[11px] font-mono text-[#F25C2A] font-bold">
+              204 / 85,000+
+            </span>
+          </div>
+          <div className="my-1">
+            <div className="text-5xl sm:text-6xl font-extrabold tracking-tight text-white">
+              0.23%
+            </div>
+            <div className="text-xs text-zinc-400 mt-2 leading-relaxed">
+              Only <strong className="text-white">204 convictions</strong> out
+              of <strong className="text-white">85,000+ cases</strong> —
+              digital evidence broke before it ever reached court.
+            </div>
+          </div>
+        </div>
+
+        {/* Scene 2: National Bottleneck (24.03 Lakh vs 35 Labs) */}
+        <div className="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="bg-white rounded-[24px] p-6 shadow-soft border border-[#EAECEF] flex flex-col justify-between">
+            <span className="text-[11px] font-mono font-semibold text-zinc-400 uppercase tracking-wider">
+              Annual Financial Fraud
+            </span>
+            <div className="my-2">
+              <div className="text-4xl font-extrabold tracking-tight text-[#18181B]">
+                24.03 Lakh
+              </div>
+              <div className="text-xs font-semibold text-zinc-600 mt-1">
+                Complaints per year across India
+              </div>
+            </div>
+            <div className="text-[11px] text-zinc-500">
+              First handled by station officers with separate chats,
+              screenshots, bank CSVs &amp; telecom logs.
+            </div>
+          </div>
+
+          <div className="bg-white rounded-[24px] p-6 shadow-soft border border-[#EAECEF] flex flex-col justify-between">
+            <span className="text-[11px] font-mono font-semibold text-[#F25C2A] uppercase tracking-wider">
+              National Capacity Gap
+            </span>
+            <div className="my-2">
+              <div className="text-4xl font-extrabold tracking-tight text-[#F25C2A]">
+                35 Labs
+              </div>
+              <div className="text-xs font-semibold text-zinc-600 mt-1">
+                Core forensic labs nationwide
+              </div>
+            </div>
+            <div className="text-[11px] text-zinc-500">
+              Pramana runs offline on station PCs so evidence stays intact
+              before lab or court submission.
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Scene 1 & 2 Context Banner */}
       <section className="bg-[#18181B] text-white rounded-[24px] p-6 sm:p-7 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>

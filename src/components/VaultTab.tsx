@@ -167,6 +167,7 @@ export function VaultTab({ activeCaseId, onToast }: VaultTabProps) {
                 <th className="py-3.5 px-4">File Type</th>
                 <th className="py-3.5 px-4">SHA-256 Fingerprint</th>
                 <th className="py-3.5 px-4">Safety Note</th>
+                <th className="py-3.5 px-4">Custody Log</th>
                 <th className="py-3.5 pl-4 pr-6 sm:pr-8 text-right">
                   Intake Time IST
                 </th>
@@ -202,6 +203,9 @@ export function VaultTab({ activeCaseId, onToast }: VaultTabProps) {
                       >
                         {file.safetyNote}
                       </span>
+                    </td>
+                    <td className="py-4 px-4 font-mono text-[11px] text-zinc-600">
+                      Read-Only Copy • Locked by SI R. Sharma
                     </td>
                     <td className="py-4 pl-4 pr-6 sm:pr-8 text-right font-mono text-zinc-600">
                       {file.intakeTime}

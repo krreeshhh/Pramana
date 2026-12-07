@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { FileSearch, FolderLock, X } from "lucide-react";
+import { CheckCircle2, FileSearch, FolderLock, Terminal, X } from "lucide-react";
 import { modalBackdrop, modalCard } from "@/lib/animations";
 
 interface ExportModalProps {
@@ -12,6 +13,14 @@ interface ExportModalProps {
   onDownload: () => void;
 }
 
+const SHA256_SUMS_LINES = [
+  "e3b0c44298fc1c149afbf4c8996fb924...9a41b8  01_Immutable_Evidence_And_BSA63_Checklist/upi_receipt_01.png: OK",
+  "8f434346648f6b96df89dda901c5176b...02d91c  01_Immutable_Evidence_And_BSA63_Checklist/upi_receipt_02.png: OK",
+  "4b227777d4dd1fc61c6f884f48641d02...71e40f  01_Immutable_Evidence_And_BSA63_Checklist/mule_account_ledger_03.csv: OK",
+  "7902699be42c8a8e46fbbb4501726517...33c812  01_Immutable_Evidence_And_BSA63_Checklist/ipdr_session_04.csv: OK",
+  "2c26b46b68ffc68ff99b453c1d304134...55a901  01_Immutable_Evidence_And_BSA63_Checklist/chat_export_01.txt: OK",
+];
+
 export function ExportModal({
   isOpen,
   pendingCount,
@@ -20,6 +29,26 @@ export function ExportModal({
   onDownload,
 }: ExportModalProps) {
   const isReady = pendingCount === 0;
+  const [showShaPreview, setShowShaPreview] = useState(false);
+
+  const handleDownloadManifest = () => {
+    const content = [
+      "# Pramana Split Court-Handoff Manifest (100% Synthetic Demo)",
+      "# Folder 1: /01_Immutable_Evidence_And_BSA63_Checklist/ (Raw Files + Unsigned BSA Sec. 63 Part A/B)",
+      "# Folder 2: /02_AI_Triage_And_Review_Audit/ (Non-Evidentiary AI Brief + Officer Review Audit)",
+      "",
+      ...SHA256_SUMS_LINES,
+    ].join("\n");
+
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "SHA256SUMS_PRM-2026-042.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+    onDownload();
+  };
 
   return (
     <AnimatePresence>
@@ -38,7 +67,7 @@ export function ExportModal({
             animate="animate"
             exit="exit"
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-[28px] max-w-2xl w-full p-6 shadow-float border border-[#EAECEF]"
+            className="bg-white rounded-[28px] max-w-2xl w-full p-6 shadow-float border border-[#EAECEF] max-h-[92vh] overflow-y-auto"
           >
             <div className="flex items-start justify-between gap-4 pb-4 border-b border-zinc-100">
               <div>
@@ -50,7 +79,8 @@ export function ExportModal({
                 </h3>
                 <p className="text-xs text-zinc-500">
                   Original evidence files and AI notes are kept in two separate
-                  folders so court records stay clean.
+                  folders so court records stay clean. Software never signs
+                  certificates.
                 </p>
               </div>
               <button
@@ -64,9 +94,12 @@ export function ExportModal({
 
             {isReady ? (
               <div className="mt-4 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
-                <div className="text-xs text-emerald-900">
-                  <strong>Download Unlocked:</strong> Officer has checked all
-                  flagged items.
+                <div className="text-xs text-emerald-900 flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>
+                    <strong>Download Unlocked:</strong> Officer has checked all
+                    flagged items.
+                  </span>
                 </div>
               </div>
             ) : (
@@ -90,14 +123,14 @@ export function ExportModal({
               <div className="p-4 rounded-2xl bg-[#F8F9FA] border border-[#EAECEF]">
                 <div className="text-xs font-extrabold text-zinc-900 flex items-center gap-1.5">
                   <FolderLock className="w-4 h-4 text-emerald-600" />
-                  Folder 1: Original Evidence &amp; Sec. 63 Form
+                  /01_Immutable_Evidence_And_BSA63/
                 </div>
                 <ul className="mt-2.5 space-y-1.5 text-[11px] text-zinc-600">
                   <li>• Untouched original case files</li>
                   <li>• SHA-256 safety lock numbers list</li>
                   <li>• Date &amp; time handling log (IST)</li>
                   <li>
-                    • Ready-to-sign{" "}
+                    • Unsigned{" "}
                     <strong>BSA Sec. 63 Part A &amp; Part B Checklist</strong>{" "}
                     (Part A by file keeper; Part B by cyber expert under BSA
                     Sec. 39(1) or IT Act Sec. 79A)
@@ -108,15 +141,44 @@ export function ExportModal({
               <div className="p-4 rounded-2xl bg-[#F8F9FA] border border-[#EAECEF]">
                 <div className="text-xs font-extrabold text-zinc-900 flex items-center gap-1.5">
                   <FileSearch className="w-4 h-4 text-[#F25C2A]" />
-                  Folder 2: Investigation Notes &amp; Officer Log
+                  /02_AI_Triage_And_Review_Audit/
                 </div>
                 <ul className="mt-2.5 space-y-1.5 text-[11px] text-zinc-600">
-                  <li>• Summary of clues for investigation only</li>
+                  <li>• Non-evidentiary AI triage brief</li>
                   <li>• Screenshot boxes, audio &amp; CCTV timestamps</li>
-                  <li>• Event time-order chart</li>
+                  <li>• Event time-order interval chart</li>
                   <li>• Complete record of every item checked by officer</li>
                 </ul>
               </div>
+            </div>
+
+            {/* sha256sum Verification Preview */}
+            <div className="mb-4">
+              <button
+                type="button"
+                onClick={() => setShowShaPreview((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-zinc-700 hover:text-[#F25C2A] cursor-pointer"
+              >
+                <Terminal className="w-3.5 h-3.5" />
+                <span>
+                  {showShaPreview
+                    ? "Hide sha256sum -c Verification Output"
+                    : "Preview sha256sum -c SHA256SUMS.txt Output"}
+                </span>
+              </button>
+
+              {showShaPreview && (
+                <div className="mt-2.5 rounded-2xl bg-[#18181B] text-emerald-300 p-4 font-mono text-[11px] space-y-1 overflow-x-auto">
+                  <div className="text-zinc-400">
+                    $ sha256sum -c SHA256SUMS.txt
+                  </div>
+                  {SHA256_SUMS_LINES.map((line) => (
+                    <div key={line} className="whitespace-nowrap">
+                      {line}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-2">
@@ -130,14 +192,14 @@ export function ExportModal({
               <button
                 type="button"
                 disabled={!isReady}
-                onClick={onDownload}
+                onClick={handleDownloadManifest}
                 className={`px-5 py-2 rounded-full text-xs font-bold transition-colors ${
                   isReady
                     ? "bg-[#18181B] hover:bg-zinc-800 text-white cursor-pointer"
                     : "bg-zinc-200 text-zinc-400 cursor-not-allowed"
                 }`}
               >
-                Download Court Pack (.zip)
+                Download Court Pack &amp; SHA256SUMS
               </button>
             </div>
           </motion.div>

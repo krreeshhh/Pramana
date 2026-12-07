@@ -11,10 +11,12 @@ import {
   FolderLock,
   FolderSearch,
   GitCompare,
+  Laptop,
   Lock,
   MessageSquareQuote,
   Mic,
   ScanLine,
+  Server,
   ShieldCheck,
   Video,
 } from "lucide-react";
@@ -443,6 +445,59 @@ export function ArchitectureTab({
                 Station/Server Tier — Answers strictly over verified case
                 records.
               </p>
+            </div>
+          </div>
+        </motion.section>
+
+        {/* SCENE 6: ON-PREMISE STATION SERVER SCALING & TEAM PRAMANA */}
+        <motion.section
+          variants={staggerItem}
+          className="mt-4 bg-[#18181B] text-white rounded-[24px] p-6 sm:p-7 shadow-soft border border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+        >
+          <div className="space-y-3 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-3 py-1 rounded-full bg-[#F25C2A] text-white text-[11px] font-bold">
+                Station-Scale Deployment
+              </span>
+              <span className="px-3 py-1 rounded-full bg-white/10 text-zinc-200 font-mono text-[11px]">
+                No Public Cloud • No Per-Seat Licence
+              </span>
+            </div>
+            <h3 className="text-lg sm:text-xl font-bold">
+              Same Offline Core Scales to 1 On-Premise Server Per Station
+            </h3>
+            <p className="text-xs text-zinc-300 leading-relaxed">
+              Pramana does not decide guilt or sign certificates. It makes sure
+              no victim is called a liar by a machine, and no stranger is named
+              from a shared IP.
+            </p>
+            <div className="pt-1 flex items-center gap-2 text-xs font-semibold text-white">
+              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              <span>Team Pramana — Offline Digital Evidence Triage</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 shrink-0 text-xs">
+            <div className="rounded-2xl bg-white/5 border border-white/10 p-4 flex flex-col gap-2">
+              <Laptop className="w-4 h-4 text-emerald-400" />
+              <div className="font-bold">Officer Laptop</div>
+              <div className="text-[11px] text-zinc-400">
+                100% air-gapped intake, OCR &amp; SHA-256 vault
+              </div>
+            </div>
+            <div className="rounded-2xl bg-white/5 border border-white/10 p-4 flex flex-col gap-2">
+              <Server className="w-4 h-4 text-[#F25C2A]" />
+              <div className="font-bold">Station LAN Server</div>
+              <div className="text-[11px] text-zinc-400">
+                Audio ASR, CCTV frames &amp; verified Q&amp;A over local Wi-Fi
+              </div>
+            </div>
+            <div className="rounded-2xl bg-white/5 border border-white/10 p-4 flex flex-col gap-2">
+              <ShieldCheck className="w-4 h-4 text-sky-400" />
+              <div className="font-bold">Court Handoff</div>
+              <div className="text-[11px] text-zinc-400">
+                Split raw Sec. 63 pack + non-evidentiary AI audit
+              </div>
             </div>
           </div>
         </motion.section>

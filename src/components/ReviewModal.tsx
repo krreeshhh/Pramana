@@ -405,30 +405,76 @@ export function ReviewModal({
                         </div>
 
                         {item.mediaKind === "receipt" ? (
-                          <p className="text-xs text-zinc-700 leading-relaxed">
-                            {isScenarioB ? (
-                              <>
-                                Extracted RRN{" "}
-                                <span className="font-mono font-bold">
-                                  63401928471B
-                                </span>{" "}
-                                differs by <strong>1 character (B vs 8)</strong>{" "}
-                                from Bank Ledger Row #42 (
-                                <span className="font-mono font-bold">
-                                  634019284718
+                          <div className="space-y-2.5">
+                            <p className="text-xs text-zinc-700 leading-relaxed">
+                              {isScenarioB ? (
+                                <>
+                                  1-character difference detected between
+                                  screenshot OCR and bank CSV. Pramana marks{" "}
+                                  <strong>Possible OCR Misread</strong> (not
+                                  forged) so a genuine victim is protected.
+                                </>
+                              ) : (
+                                <>
+                                  Receipt amount conflicts with the signed bank
+                                  ledger row. Marked{" "}
+                                  <strong>Contradicted — Ledger Mismatch</strong>.
+                                </>
+                              )}
+                            </p>
+
+                            {/* Side-by-side Receipt vs Bank Ledger Row Visual */}
+                            <div className="grid grid-cols-1 gap-2 rounded-xl bg-white border border-[#EAECEF] p-3 text-[11px]">
+                              <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-zinc-100">
+                                <span className="font-semibold text-zinc-500">
+                                  Receipt OCR
                                 </span>
-                                , ₹45,000). Pramana does <strong>not</strong>{" "}
-                                say forged — genuine victim is protected.
-                              </>
-                            ) : (
-                              <>
-                                Receipt claims <strong>₹45,000</strong>, while
-                                bank ledger row shows <strong>₹5,000</strong>.
-                                Marked{" "}
-                                <strong>Contradicted — Ledger Mismatch</strong>.
-                              </>
-                            )}
-                          </p>
+                                <span className="font-mono font-bold text-zinc-900">
+                                  {isScenarioB ? (
+                                    <>
+                                      63401928471
+                                      <span className="px-1 py-0.2 rounded bg-amber-200 text-amber-950 font-extrabold">
+                                        B
+                                      </span>{" "}
+                                      • ₹45,000
+                                    </>
+                                  ) : (
+                                    <>
+                                      634019991204 •{" "}
+                                      <span className="px-1 py-0.2 rounded bg-rose-100 text-rose-800 font-extrabold">
+                                        ₹45,000
+                                      </span>
+                                    </>
+                                  )}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-semibold text-zinc-500">
+                                  {isScenarioB
+                                    ? "Bank CSV Row #42"
+                                    : "Bank CSV Row #19"}
+                                </span>
+                                <span className="font-mono font-bold text-zinc-900">
+                                  {isScenarioB ? (
+                                    <>
+                                      63401928471
+                                      <span className="px-1 py-0.2 rounded bg-emerald-200 text-emerald-950 font-extrabold">
+                                        8
+                                      </span>{" "}
+                                      • ₹45,000
+                                    </>
+                                  ) : (
+                                    <>
+                                      634019991204 •{" "}
+                                      <span className="px-1 py-0.2 rounded bg-emerald-100 text-emerald-800 font-extrabold">
+                                        ₹5,000
+                                      </span>
+                                    </>
+                                  )}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
                         ) : (
                           <p className="text-xs text-zinc-700 leading-relaxed">
                             {item.detail}
