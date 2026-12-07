@@ -753,7 +753,9 @@ export function WorkbenchView({
               onToast={onToast}
             />
           )}
-          {activeTab === "Timeline" && <TimelineTab key="timeline" />}
+          {activeTab === "Timeline" && (
+            <TimelineTab key="timeline" activeCaseId={activeCase.id} />
+          )}
           {activeTab === "Benchmark" && <BenchmarkTab key="benchmark" />}
           {activeTab === "Architecture" && (
             <ArchitectureTab
