@@ -93,6 +93,11 @@ export default function HomePage() {
       found.verified +
         clonedQueue.filter((i) => i.status !== "Verified").length
     );
+    setOverrideStats({
+      verified: clonedQueue.filter((i) => i.status === "Verified").length,
+      corrected: clonedQueue.filter((i) => i.status === "Corrected").length,
+      rejected: clonedQueue.filter((i) => i.status === "Rejected").length,
+    });
     setPageView("workbench");
     showToast(`Opened Synthetic Case ${found.id}`);
   };
@@ -228,7 +233,10 @@ export default function HomePage() {
         onClose={() => setExportModalOpen(false)}
         onCheckNow={() => {
           setExportModalOpen(false);
-          setReviewModalIndex(0);
+          const nextIdx = triageItems.findIndex(
+            (i) => i.status === "Needs Check" || i.status === "Stopped"
+          );
+          setReviewModalIndex(nextIdx >= 0 ? nextIdx : 0);
         }}
         onDownload={() => {
           setExportModalOpen(false);

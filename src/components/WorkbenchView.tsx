@@ -217,6 +217,41 @@ export function WorkbenchView({
     (i) => i.state === "CGNAT_BLOCKED"
   ).length;
 
+  const screenshotItems = triageItems.filter(
+    (i) => i.sourceType === "Screenshot"
+  );
+  const screenshotPending = screenshotItems.filter(
+    (i) => i.status === "Needs Check" || i.status === "Stopped"
+  ).length;
+
+  const ledgerItems = triageItems.filter(
+    (i) => i.state === "CORROBORATED" || i.state === "CONTRADICTED"
+  );
+  const ledgerPending = ledgerItems.filter(
+    (i) => i.status === "Needs Check" || i.status === "Stopped"
+  ).length;
+
+  const ipMediaItems = triageItems.filter(
+    (i) =>
+      i.sourceType === "Mobile IP Log" ||
+      i.mediaKind === "audio" ||
+      i.mediaKind === "video"
+  );
+  const ipMediaPending = ipMediaItems.filter(
+    (i) => i.status === "Needs Check" || i.status === "Stopped"
+  ).length;
+
+  const pendingIndices = triageItems
+    .map((item, idx) =>
+      item.status === "Needs Check" || item.status === "Stopped" ? idx : -1
+    )
+    .filter((idx) => idx !== -1);
+
+  const nextPendingIndex = pendingIndices[0] ?? 0;
+  const secondPendingIndex = pendingIndices[1] ?? (triageItems.length > 1 ? 1 : 0);
+  const primaryInspectItem = triageItems[nextPendingIndex] ?? triageItems[0];
+  const secondaryInspectItem = triageItems[secondPendingIndex] ?? primaryInspectItem;
+
   const filteredItems = triageItems.filter((item) => {
     const q = searchQuery.toLowerCase();
     const matchesQuery =
@@ -343,7 +378,7 @@ export function WorkbenchView({
             </button>
             <button
               type="button"
-              onClick={() => onOpenReviewModal(0)}
+              onClick={() => onOpenReviewModal(nextPendingIndex)}
               title="Items waiting for officer check"
               className="relative w-8 h-8 rounded-full hover:bg-zinc-100 flex items-center justify-center text-zinc-700 transition-colors cursor-pointer"
             >
@@ -470,7 +505,7 @@ export function WorkbenchView({
 
             <button
               type="button"
-              onClick={() => onOpenReviewModal(0)}
+              onClick={() => onOpenReviewModal(nextPendingIndex)}
               title="Check Original File First"
               className="w-9 h-9 rounded-full text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 flex items-center justify-center transition-all cursor-pointer"
             >
@@ -631,11 +666,11 @@ export function WorkbenchView({
                       <div className="mt-2 flex items-baseline gap-2.5 flex-wrap">
                         <span className="text-2xl xl:text-[26px] font-extrabold tracking-tight text-zinc-900 whitespace-nowrap">
                           {activeCase.id === "PRM-2026-042"
-                            ? "60 Receipts"
+                            ? `${totalFiles} Receipts`
                             : `${totalFiles} Files`}
                         </span>
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold whitespace-nowrap">
-                          240 Ledger Rows
+                          {triageItems.length} Queue Items
                         </span>
                       </div>
 
@@ -645,7 +680,7 @@ export function WorkbenchView({
                           whileHover={{ scale: 1.02 }}
                           whileTap={{ scale: 0.97 }}
                           type="button"
-                          onClick={() => onOpenReviewModal(0)}
+                          onClick={() => onOpenReviewModal(nextPendingIndex)}
                           className="py-2.5 px-3 rounded-full bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <Eye className="w-3.5 h-3.5" />
@@ -698,7 +733,11 @@ export function WorkbenchView({
                       <div className="grid grid-cols-3 gap-2">
                         <div
                           onClick={() => handleFilterQueue("RECEIPT")}
-                          className="p-2.5 rounded-2xl bg-[#F8F9FA] hover:bg-[#FFF2ED]/60 border border-[#EAECEF] cursor-pointer transition-all min-w-0"
+                          className={`p-2.5 rounded-2xl bg-[#F8F9FA] hover:bg-[#FFF2ED]/60 border cursor-pointer transition-all min-w-0 ${
+                            currentFilter === "RECEIPT"
+                              ? "border-[#F25C2A] ring-2 ring-[#F25C2A]/40"
+                              : "border-[#EAECEF]"
+                          }`}
                         >
                           <div className="flex items-center justify-between mb-1">
                             <span className="text-[10px] font-bold text-zinc-700 truncate">
@@ -707,19 +746,27 @@ export function WorkbenchView({
                             <ScanLine className="w-3 h-3 text-zinc-400 shrink-0" />
                           </div>
                           <div className="text-xs font-extrabold text-zinc-900">
-                            60 imgs
+                            {screenshotItems.length} {screenshotItems.length === 1 ? "img" : "imgs"}
                           </div>
                           <div className="text-[10px] text-zinc-400 truncate">
-                            48 Real • 12 Bad
+                            {screenshotItems.length - screenshotPending} Done • {screenshotPending} Left
                           </div>
-                          <div className="text-[10px] font-bold text-emerald-600 mt-1">
-                            0 False Flags
+                          <div
+                            className={`text-[10px] font-bold mt-1 ${
+                              screenshotPending === 0 ? "text-emerald-600" : "text-[#F25C2A]"
+                            }`}
+                          >
+                            {screenshotPending === 0 ? "All Checked" : `${screenshotPending} To Check`}
                           </div>
                         </div>
 
                         <div
                           onClick={() => handleFilterQueue("LEDGER")}
-                          className="p-2.5 rounded-2xl bg-[#F8F9FA] hover:bg-[#FFF2ED]/60 border border-[#EAECEF] cursor-pointer transition-all min-w-0"
+                          className={`p-2.5 rounded-2xl bg-[#F8F9FA] hover:bg-[#FFF2ED]/60 border cursor-pointer transition-all min-w-0 ${
+                            currentFilter === "LEDGER"
+                              ? "border-[#F25C2A] ring-2 ring-[#F25C2A]/40"
+                              : "border-[#EAECEF]"
+                          }`}
                         >
                           <div className="flex items-center justify-between mb-1">
                             <span className="text-[10px] font-bold text-zinc-700 truncate">
@@ -728,34 +775,46 @@ export function WorkbenchView({
                             <Landmark className="w-3 h-3 text-zinc-400 shrink-0" />
                           </div>
                           <div className="text-xs font-extrabold text-zinc-900">
-                            240 rows
+                            {ledgerItems.length} {ledgerItems.length === 1 ? "link" : "links"}
                           </div>
                           <div className="text-[10px] text-zinc-400 truncate">
                             Mule Ledger
                           </div>
-                          <div className="text-[10px] font-bold text-emerald-600 mt-1">
-                            Checked
+                          <div
+                            className={`text-[10px] font-bold mt-1 ${
+                              ledgerPending === 0 ? "text-emerald-600" : "text-[#F25C2A]"
+                            }`}
+                          >
+                            {ledgerPending === 0 ? "Checked" : `${ledgerPending} Mismatch`}
                           </div>
                         </div>
 
                         <div
                           onClick={() => handleFilterQueue("IPDR")}
-                          className="p-2.5 rounded-2xl bg-[#F8F9FA] hover:bg-[#FFF2ED]/60 border border-[#EAECEF] cursor-pointer transition-all min-w-0"
+                          className={`p-2.5 rounded-2xl bg-[#F8F9FA] hover:bg-[#FFF2ED]/60 border cursor-pointer transition-all min-w-0 ${
+                            currentFilter === "IPDR"
+                              ? "border-[#F25C2A] ring-2 ring-[#F25C2A]/40"
+                              : "border-[#EAECEF]"
+                          }`}
                         >
                           <div className="flex items-center justify-between mb-1">
                             <span className="text-[10px] font-bold text-zinc-700 truncate">
-                              Telecom IP
+                              IP / Media
                             </span>
                             <Radio className="w-3 h-3 text-zinc-400 shrink-0" />
                           </div>
                           <div className="text-xs font-extrabold text-zinc-900">
-                            12.8 → 1
+                            {ipMediaItems.length} {ipMediaItems.length === 1 ? "item" : "items"}
                           </div>
                           <div className="text-[10px] text-zinc-400 truncate">
-                            With Port
+                            {ipMediaItems.length - ipMediaPending} Done • {ipMediaPending} Left
                           </div>
-                          <div className="text-[10px] font-bold text-[#F25C2A] mt-1">
-                            CGNAT Gate
+                          <div
+                            className={`text-[10px] font-bold mt-1 ${
+                              ipMediaPending === 0 ? "text-emerald-600" : "text-[#F25C2A]"
+                            }`}
+                          >
+                            {ipMediaPending === 0 ? "All Checked" : "CGNAT / Media"}
                           </div>
                         </div>
                       </div>
@@ -1141,7 +1200,7 @@ export function WorkbenchView({
                         </div>
                         <button
                           type="button"
-                          onClick={() => onOpenReviewModal(0)}
+                          onClick={() => onOpenReviewModal(nextPendingIndex)}
                           className="px-3 py-1 rounded-full bg-[#F4F5F7] hover:bg-zinc-200 text-xs font-semibold text-zinc-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                         >
                           + Check Next
@@ -1154,71 +1213,73 @@ export function WorkbenchView({
                         AI box and ledger row.
                       </p>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <motion.div
-                          whileHover={{ y: -3 }}
-                          whileTap={{ scale: 0.98 }}
-                          onClick={() => onOpenReviewModal(0)}
-                          className="rounded-[20px] bg-[#18181B] text-white p-3.5 flex flex-col justify-between min-h-[136px] cursor-pointer relative overflow-hidden"
-                        >
-                          <div className="flex items-center justify-between gap-1.5">
-                            <span className="px-2.5 py-0.5 rounded-full bg-white text-zinc-900 text-[10px] font-extrabold whitespace-nowrap">
-                              Step 1: Raw
-                            </span>
-                            <span className="text-[10px] font-mono text-zinc-400 whitespace-nowrap">
-                              AI: HIDDEN
-                            </span>
-                          </div>
-                          <div className="my-2">
-                            <div className="text-[11px] text-zinc-400 truncate">
-                              upi_receipt_02.png
+                      {primaryInspectItem && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <motion.div
+                            whileHover={{ y: -3 }}
+                            whileTap={{ scale: 0.98 }}
+                            onClick={() => onOpenReviewModal(nextPendingIndex)}
+                            className="rounded-[20px] bg-[#18181B] text-white p-3.5 flex flex-col justify-between min-h-[136px] cursor-pointer relative overflow-hidden"
+                          >
+                            <div className="flex items-center justify-between gap-1.5">
+                              <span className="px-2.5 py-0.5 rounded-full bg-white text-zinc-900 text-[10px] font-extrabold whitespace-nowrap">
+                                Step 1: Raw
+                              </span>
+                              <span className="text-[10px] font-mono text-zinc-400 whitespace-nowrap">
+                                {pendingCount === 0 ? "ALL CHECKED" : "AI: HIDDEN"}
+                              </span>
                             </div>
-                            <div className="font-mono text-xs font-bold tracking-wider mt-1 text-white">
-                              RRN 63401928471B
+                            <div className="my-2">
+                              <div className="text-[11px] text-zinc-400 truncate">
+                                {primaryInspectItem.source}
+                              </div>
+                              <div className="font-mono text-xs font-bold tracking-wider mt-1 text-white truncate">
+                                {primaryInspectItem.claim}
+                              </div>
                             </div>
-                          </div>
-                          <div className="flex items-center justify-between text-[10px] text-zinc-400 border-t border-white/10 pt-2 gap-1">
-                            <span className="whitespace-nowrap">
-                              AMT: ₹45,000
-                            </span>
-                            <span className="text-emerald-400 font-bold whitespace-nowrap">
-                              Look First →
-                            </span>
-                          </div>
-                        </motion.div>
+                            <div className="flex items-center justify-between text-[10px] text-zinc-400 border-t border-white/10 pt-2 gap-1">
+                              <span className="font-mono whitespace-nowrap">
+                                {primaryInspectItem.id}
+                              </span>
+                              <span className="text-emerald-400 font-bold whitespace-nowrap">
+                                Look First →
+                              </span>
+                            </div>
+                          </motion.div>
 
-                        <motion.div
-                          whileHover={{ y: -3 }}
-                          whileTap={{ scale: 0.98 }}
-                          onClick={() => onOpenReviewModal(0)}
-                          className="rounded-[20px] bg-gradient-to-br from-[#F25C2A] to-[#D9481A] text-white p-3.5 flex flex-col justify-between min-h-[136px] cursor-pointer relative overflow-hidden"
-                        >
-                          <div className="flex items-center justify-between gap-1.5">
-                            <span className="px-2.5 py-0.5 rounded-full bg-white text-[#F25C2A] text-[10px] font-extrabold whitespace-nowrap">
-                              Scenario B
-                            </span>
-                            <span className="text-[10px] font-mono text-white/80 whitespace-nowrap">
-                              8 vs B
-                            </span>
-                          </div>
-                          <div className="my-2">
-                            <div className="text-[11px] text-white/85 truncate">
-                              mule_account_ledger_03.csv
+                          <motion.div
+                            whileHover={{ y: -3 }}
+                            whileTap={{ scale: 0.98 }}
+                            onClick={() => onOpenReviewModal(secondPendingIndex)}
+                            className="rounded-[20px] bg-gradient-to-br from-[#F25C2A] to-[#D9481A] text-white p-3.5 flex flex-col justify-between min-h-[136px] cursor-pointer relative overflow-hidden"
+                          >
+                            <div className="flex items-center justify-between gap-1.5">
+                              <span className="px-2.5 py-0.5 rounded-full bg-white text-[#F25C2A] text-[10px] font-extrabold whitespace-nowrap truncate max-w-[110px]">
+                                {secondaryInspectItem.id}
+                              </span>
+                              <span className="text-[10px] font-mono text-white/80 whitespace-nowrap">
+                                {secondaryInspectItem.sourceType}
+                              </span>
                             </div>
-                            <div className="font-mono text-xs font-bold tracking-wider mt-1">
-                              Possible OCR Misread
+                            <div className="my-2">
+                              <div className="text-[11px] text-white/85 truncate">
+                                {secondaryInspectItem.source}
+                              </div>
+                              <div className="font-mono text-xs font-bold tracking-wider mt-1 truncate">
+                                {secondaryInspectItem.stateLabel}
+                              </div>
                             </div>
-                          </div>
-                          <div className="flex items-center justify-between text-[10px] text-white/90 border-t border-white/20 pt-2 gap-1">
-                            <span className="whitespace-nowrap">
-                              ROW #42: ₹45,000
-                            </span>
-                            <span className="font-bold underline whitespace-nowrap">
-                              Verify Digit →
-                            </span>
-                          </div>
-                        </motion.div>
-                      </div>
+                            <div className="flex items-center justify-between text-[10px] text-white/90 border-t border-white/20 pt-2 gap-1">
+                              <span className="whitespace-nowrap truncate">
+                                {secondaryInspectItem.status}
+                              </span>
+                              <span className="font-bold underline whitespace-nowrap">
+                                Inspect →
+                              </span>
+                            </div>
+                          </motion.div>
+                        </div>
+                      )}
                     </section>
                   </div>
 
