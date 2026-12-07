@@ -6,6 +6,7 @@ export type WorkbenchTab =
   | "Evidence Vault"
   | "Timeline"
   | "Benchmark"
+  | "Architecture"
   | "Read-Only Q&A";
 
 export type ComputeMode = "laptop" | "station";

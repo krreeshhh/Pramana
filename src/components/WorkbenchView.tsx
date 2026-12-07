@@ -22,6 +22,7 @@ import {
   WorkbenchTab,
 } from "@/types/pramana";
 import { BenchmarkTab } from "./BenchmarkTab";
+import { ArchitectureTab } from "./ArchitectureTab";
 import { VaultTab } from "./VaultTab";
 import { TimelineTab } from "./TimelineTab";
 import { QaTab } from "./QaTab";
@@ -69,6 +70,7 @@ const NAV_TABS: { id: WorkbenchTab; label: string }[] = [
   { id: "Evidence Vault", label: "Original Files" },
   { id: "Timeline", label: "Time Order" },
   { id: "Benchmark", label: "Why Pramana (Test)" },
+  { id: "Architecture", label: "Architecture" },
   { id: "Read-Only Q&A", label: "Ask Questions" },
 ];
 
@@ -740,6 +742,14 @@ export function WorkbenchView({
           )}
           {activeTab === "Timeline" && <TimelineTab key="timeline" />}
           {activeTab === "Benchmark" && <BenchmarkTab key="benchmark" />}
+          {activeTab === "Architecture" && (
+            <ArchitectureTab
+              key="architecture"
+              onNavigateTab={handleSwitchTab}
+              onOpenInspector={() => onOpenReviewModal(nextPendingIndex)}
+              onOpenExport={onOpenExportModal}
+            />
+          )}
           {activeTab === "Read-Only Q&A" && (
             <QaTab key="qa" activeCaseId={activeCase.id} />
           )}
