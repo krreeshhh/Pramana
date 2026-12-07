@@ -69,9 +69,12 @@ const NAV_TABS: { id: WorkbenchTab; label: string }[] = [
   { id: "Overview", label: "Overview" },
   { id: "Evidence Vault", label: "Original Files" },
   { id: "Timeline", label: "Time Order" },
+  { id: "Read-Only Q&A", label: "Ask Questions" },
+];
+
+const INFO_TABS: { id: WorkbenchTab; label: string }[] = [
   { id: "Benchmark", label: "Why Pramana (Test)" },
   { id: "Architecture", label: "Architecture" },
-  { id: "Read-Only Q&A", label: "Ask Questions" },
 ];
 
 export function WorkbenchView({
@@ -256,6 +259,30 @@ export function WorkbenchView({
           >
             Court Checklist
           </button>
+          {INFO_TABS.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => handleSwitchTab(tab.id)}
+                className={`relative px-4 py-1.5 rounded-full text-xs transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                  isActive
+                    ? "font-semibold text-white"
+                    : "font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100"
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="activeNavPill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-[#18181B]"
+                  />
+                )}
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            );
+          })}
         </nav>
 
         {/* Right: Officer Profile Pill */}
