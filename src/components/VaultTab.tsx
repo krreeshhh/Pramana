@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  AlertTriangle,
   CheckCircle2,
   FileText,
   Image as ImageIcon,
@@ -63,12 +64,14 @@ export function VaultTab({ activeCaseId, onToast }: VaultTabProps) {
 
   useEffect(() => {
     setVaultFiles(CASE_VAULT_PRESETS[activeCaseId] ?? VAULT_FILES);
+    setTamperSimulated(false);
   }, [activeCaseId]);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isHashing, setIsHashing] = useState(false);
+  const [tamperSimulated, setTamperSimulated] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleCloseModal = () => {
@@ -161,11 +164,62 @@ export function VaultTab({ activeCaseId, onToast }: VaultTabProps) {
               fingerprint on first read.
             </p>
           </div>
-          <div className="bg-emerald-50 border border-emerald-200/80 text-emerald-700 rounded-full px-3.5 py-1.5 flex items-center gap-2 font-mono text-xs font-medium">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            <span>All Hashes Verified</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const next = !tamperSimulated;
+                setTamperSimulated(next);
+                onToast?.(
+                  next
+                    ? "HASH_MISMATCH_BLOCKED: 1-byte working-copy change detected"
+                    : "Integrity check reset: all SHA-256 hashes verified"
+                );
+              }}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
+                tamperSimulated
+                  ? "bg-zinc-900 text-white border-zinc-900 hover:bg-zinc-800"
+                  : "bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100"
+              }`}
+            >
+              {tamperSimulated ? "Reset Clean Copy" : "1-Byte Tamper Check"}
+            </button>
+            <div
+              className={`rounded-full px-3.5 py-1.5 flex items-center gap-2 font-mono text-xs font-medium border ${
+                tamperSimulated
+                  ? "bg-rose-50 border-rose-300 text-rose-700"
+                  : "bg-emerald-50 border-emerald-200/80 text-emerald-700"
+              }`}
+            >
+              {tamperSimulated ? (
+                <>
+                  <AlertTriangle className="w-4 h-4 text-rose-600" />
+                  <span>HASH_MISMATCH_BLOCKED</span>
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <span>All Hashes Verified</span>
+                </>
+              )}
+            </div>
           </div>
         </div>
+
+        {tamperSimulated && (
+          <div className="mx-4 sm:mx-8 mb-4 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-3 text-xs text-rose-900">
+            <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+            <div>
+              <strong className="font-mono">HASH_MISMATCH_BLOCKED:</strong>{" "}
+              Working copy of{" "}
+              <span className="font-mono font-semibold">
+                {vaultFiles[0]?.name ?? "evidence_file"}
+              </span>{" "}
+              differs by 1 byte from its post-ingestion SHA-256 digest. Pipeline
+              execution is blocked until restored from the read-only original.
+            </div>
+          </div>
+        )}
 
         {/* Mobile Card List (< md) */}
         <div className="flex flex-col gap-3 px-4 pb-5 md:hidden">

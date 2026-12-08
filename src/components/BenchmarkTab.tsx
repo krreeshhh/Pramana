@@ -315,6 +315,26 @@ export function BenchmarkTab() {
                   Download ↓
                 </span>
               </a>
+              <a
+                href="/datasets/upi_spliced_stfd.jpg"
+                download
+                className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#F8F9FA] hover:bg-zinc-100 border border-[#EAECEF] text-xs font-medium text-zinc-800 transition-colors"
+              >
+                <span className="font-mono">upi_spliced_stfd.jpg</span>
+                <span className="text-[11px] text-[#F25C2A] font-semibold">
+                  Download ↓
+                </span>
+              </a>
+              <a
+                href="/datasets/ai_inpainted_aiforge.png"
+                download
+                className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#F8F9FA] hover:bg-zinc-100 border border-[#EAECEF] text-xs font-medium text-zinc-800 transition-colors"
+              >
+                <span className="font-mono">ai_inpainted_aiforge.png</span>
+                <span className="text-[11px] text-[#F25C2A] font-semibold">
+                  Download ↓
+                </span>
+              </a>
             </div>
           </div>
           <div className="text-[11px] text-zinc-500 bg-amber-50 border border-amber-200 rounded-xl p-3">

@@ -45,11 +45,18 @@ export function ReviewModal({
   if (!item) return null;
 
   const isScenarioB = item.id === "SCN-B";
+  const isTanglish = item.id === "TANGLISH-01";
+  const isIpdrDemo = item.id === "IPDR-CGNAT";
+  const isStfd = item.id === "STFD-01";
+  const isAiForge = item.id === "AIFORGE-01";
+  const isPrm045Receipt = isStfd || isAiForge;
 
   let aiPanelTitle = "Bank Statement & Text Comparison";
   let aiConfidenceTag = "1 Digit Diff";
   if (item.mediaKind === "chat") {
-    aiPanelTitle = "Hinglish Entity & Character Span Check";
+    aiPanelTitle = isTanglish
+      ? "Tanglish Entity & Character Span Check"
+      : "Hinglish Entity & Character Span Check";
     aiConfidenceTag = "Unverified Claim";
   } else if (item.mediaKind === "ipdr") {
     aiPanelTitle = "Telecom CGNAT Source-Port Guardrail";
@@ -60,6 +67,12 @@ export function ReviewModal({
   } else if (item.mediaKind === "video") {
     aiPanelTitle = "CCTV Frame & DVR Clock Check";
     aiConfidenceTag = "DVR ±4m";
+  } else if (isAiForge) {
+    aiPanelTitle = "ABSTAIN_HUMAN_REVIEW: Bank Ledger Check";
+    aiConfidenceTag = "₹45k vs ₹15k";
+  } else if (isStfd) {
+    aiPanelTitle = "STFD Screenshot vs. Bank Ledger Mismatch";
+    aiConfidenceTag = "₹45k vs ₹15k";
   } else {
     aiPanelTitle = isScenarioB
       ? "Scenario B: Possible OCR Misread (8 vs B)"
@@ -132,54 +145,105 @@ export function ReviewModal({
                     <div className="rounded-xl bg-white border border-zinc-200 p-4 shadow-2xs space-y-2.5 text-xs">
                       <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
                         <span className="font-bold text-zinc-900">
-                          Hinglish Chat Export
+                          {isTanglish ? "Tanglish Chat Export" : "Hinglish Chat Export"}
                         </span>
                         <span className="font-mono text-[10px] text-zinc-400">
-                          chat_export_01.txt
+                          {isTanglish ? "chat_tanglish.txt" : "chat_export_01.txt"}
                         </span>
                       </div>
-                      <p className="text-zinc-700 leading-relaxed bg-[#F8F9FA] p-3 rounded-xl font-mono text-[11px]">
-                        &ldquo;Sir CBI arrest warrant rukwane ke liye abhi{" "}
-                        <span
-                          className={
-                            aiRevealed
-                              ? "px-1 py-0.5 rounded bg-[#FFF2ED] border border-[#F25C2A] font-bold text-[#F25C2A] transition-all"
-                              : "transition-all"
-                          }
-                        >
-                          ₹45,000
-                        </span>{" "}
-                        UPI ID{" "}
-                        <span
-                          className={
-                            aiRevealed
-                              ? "px-1 py-0.5 rounded bg-[#FFF2ED] border border-[#F25C2A] font-bold text-[#F25C2A] transition-all"
-                              : "transition-all"
-                          }
-                        >
-                          mule@okaxis
-                        </span>{" "}
-                        ya{" "}
-                        <span
-                          className={
-                            aiRevealed
-                              ? "px-1 py-0.5 rounded bg-[#FFF2ED] border border-[#F25C2A] font-bold text-[#F25C2A] transition-all"
-                              : "transition-all"
-                          }
-                        >
-                          +91-98110-44219
-                        </span>{" "}
-                        par bhejo.&rdquo;
-                      </p>
+                      {isTanglish ? (
+                        <div className="text-zinc-700 leading-relaxed bg-[#F8F9FA] p-3 rounded-xl font-mono text-[11px] space-y-2">
+                          <p>
+                            [14/11/2026, 18:42:10]{" "}
+                            <span
+                              className={
+                                aiRevealed
+                                  ? "px-1 py-0.5 rounded bg-[#FFF2ED] border border-[#F25C2A] font-bold text-[#F25C2A] transition-all"
+                                  : "transition-all"
+                              }
+                            >
+                              +91 98765 00112 (Ramesh_Broker)
+                            </span>
+                            : Bro naan{" "}
+                            <span
+                              className={
+                                aiRevealed
+                                  ? "px-1 py-0.5 rounded bg-[#FFF2ED] border border-[#F25C2A] font-bold text-[#F25C2A] transition-all"
+                                  : "transition-all"
+                              }
+                            >
+                              45000
+                            </span>{" "}
+                            anupitten ippo check pannu, UTR{" "}
+                            <span
+                              className={
+                                aiRevealed
+                                  ? "px-1 py-0.5 rounded bg-[#FFF2ED] border border-[#F25C2A] font-bold text-[#F25C2A] transition-all"
+                                  : "transition-all"
+                              }
+                            >
+                              420199990001
+                            </span>{" "}
+                            receipt anupiruken.
+                          </p>
+                          <p>
+                            [14/11/2026, 18:43:05] +91 98765 00199 (Victim_Store): Receipt la 45000 kaatuthu aana en bank statement la{" "}
+                            <span
+                              className={
+                                aiRevealed
+                                  ? "px-1 py-0.5 rounded bg-emerald-100 border border-emerald-400 font-bold text-emerald-800 transition-all"
+                                  : "transition-all"
+                              }
+                            >
+                              15000
+                            </span>{" "}
+                            thaan vanthiruku!
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="text-zinc-700 leading-relaxed bg-[#F8F9FA] p-3 rounded-xl font-mono text-[11px]">
+                          &ldquo;Sir CBI arrest warrant rukwane ke liye abhi{" "}
+                          <span
+                            className={
+                              aiRevealed
+                                ? "px-1 py-0.5 rounded bg-[#FFF2ED] border border-[#F25C2A] font-bold text-[#F25C2A] transition-all"
+                                : "transition-all"
+                            }
+                          >
+                            ₹45,000
+                          </span>{" "}
+                          UPI ID{" "}
+                          <span
+                            className={
+                              aiRevealed
+                                ? "px-1 py-0.5 rounded bg-[#FFF2ED] border border-[#F25C2A] font-bold text-[#F25C2A] transition-all"
+                                : "transition-all"
+                            }
+                          >
+                            mule@okaxis
+                          </span>{" "}
+                          ya{" "}
+                          <span
+                            className={
+                              aiRevealed
+                                ? "px-1 py-0.5 rounded bg-[#FFF2ED] border border-[#F25C2A] font-bold text-[#F25C2A] transition-all"
+                                : "transition-all"
+                            }
+                          >
+                            +91-98110-44219
+                          </span>{" "}
+                          par bhejo.&rdquo;
+                        </p>
+                      )}
                       {aiRevealed && (
                         <motion.div
                           initial={{ opacity: 0, y: 4 }}
                           animate={{ opacity: 1, y: 0 }}
                           className="p-2 rounded-lg bg-[#FFF2ED] border border-[#F25C2A] text-[11px] text-[#F25C2A] font-semibold"
                         >
-                          Exact character offsets: ₹45,000 [48..55], mule@okaxis
-                          [64..75], +91-98110-44219 [79..94] — Labelled:
-                          UNVERIFIED CLAIM
+                          {isTanglish
+                            ? "Exact character spans: 45000 [66..71], UTR 420199990001 [102..114], bank statement 15000 [212..217] — Labelled: UNVERIFIED CLAIM"
+                            : "Exact character offsets: ₹45,000 [48..55], mule@okaxis [64..75], +91-98110-44219 [79..94] — Labelled: UNVERIFIED CLAIM"}
                         </motion.div>
                       )}
                     </div>
@@ -189,7 +253,7 @@ export function ReviewModal({
                     <div className="rounded-xl bg-white border border-zinc-200 p-4 shadow-2xs space-y-2.5 text-xs">
                       <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
                         <span className="font-bold text-zinc-900">
-                          Telecom IPDR Row #04
+                          {isIpdrDemo ? "Telecom IPDR Row (ipdr_syslog.csv)" : "Telecom IPDR Row #04"}
                         </span>
                         <span className="font-mono text-[10px] text-rose-600 font-bold">
                           SOURCE PORT:{" "}
@@ -201,8 +265,16 @@ export function ReviewModal({
                           Public_IPv4: <strong>203.0.113.45</strong>
                         </div>
                         <div>
-                          Timestamp_IST: <strong>06-Dec-2026 09:51:12</strong>
+                          Timestamp_IST:{" "}
+                          <strong>
+                            {isIpdrDemo ? "14-Nov-2026 18:42:08" : "06-Dec-2026 09:51:12"}
+                          </strong>
                         </div>
+                        {isIpdrDemo && (
+                          <div>
+                            Account_Alias: <strong>Ramesh_Broker</strong>
+                          </div>
+                        )}
                         <div>
                           Translated_Port:{" "}
                           <strong
@@ -301,39 +373,58 @@ export function ReviewModal({
                   )}
 
                   {item.mediaKind === "receipt" && (
-                    <div className="rounded-xl bg-white border border-zinc-200 p-4 shadow-2xs space-y-2.5">
-                      <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
-                        <span className="text-xs font-bold text-emerald-700">
-                          Payment Successful
-                        </span>
-                        <span className="text-[11px] text-zinc-400">
-                          UPI Transfer
-                        </span>
-                      </div>
-                      <div className="text-2xl font-extrabold text-zinc-900">
-                        ₹45,000.00
-                      </div>
-                      <div className="text-[11px] text-zinc-500">
-                        Sent To:{" "}
-                        <span className="font-semibold text-zinc-800">
-                          Mule Account (mule@okaxis)
-                        </span>
-                      </div>
-                      <div
-                        className={`p-2 rounded-lg border transition-all ${
-                          aiRevealed
-                            ? "bg-[#FFF2ED] border-[#F25C2A]"
-                            : "border-transparent"
-                        }`}
-                      >
-                        <div className="text-[10px] text-zinc-400 uppercase">
-                          UPI Reference Number (RRN)
-                        </div>
-                        <div className="font-mono text-xs font-bold text-zinc-900 mt-0.5">
-                          {item.claim}
+                    isPrm045Receipt ? (
+                      <div className="rounded-xl bg-white border border-zinc-200 p-3 shadow-2xs space-y-2">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={
+                            isStfd
+                              ? "/datasets/upi_spliced_stfd.jpg"
+                              : "/datasets/ai_inpainted_aiforge.png"
+                          }
+                          alt={item.source}
+                          className="w-full rounded-lg border border-zinc-200 object-cover"
+                        />
+                        <div className="flex items-center justify-between text-[11px] font-mono text-zinc-500 px-1">
+                          <span>{item.source}</span>
+                          <span>UTR 420199990001</span>
                         </div>
                       </div>
-                    </div>
+                    ) : (
+                      <div className="rounded-xl bg-white border border-zinc-200 p-4 shadow-2xs space-y-2.5">
+                        <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
+                          <span className="text-xs font-bold text-emerald-700">
+                            Payment Successful
+                          </span>
+                          <span className="text-[11px] text-zinc-400">
+                            UPI Transfer
+                          </span>
+                        </div>
+                        <div className="text-2xl font-extrabold text-zinc-900">
+                          ₹45,000.00
+                        </div>
+                        <div className="text-[11px] text-zinc-500">
+                          Sent To:{" "}
+                          <span className="font-semibold text-zinc-800">
+                            Mule Account (mule@okaxis)
+                          </span>
+                        </div>
+                        <div
+                          className={`p-2 rounded-lg border transition-all ${
+                            aiRevealed
+                              ? "bg-[#FFF2ED] border-[#F25C2A]"
+                              : "border-transparent"
+                          }`}
+                        >
+                          <div className="text-[10px] text-zinc-400 uppercase">
+                            UPI Reference Number (RRN)
+                          </div>
+                          <div className="font-mono text-xs font-bold text-zinc-900 mt-0.5">
+                            {item.claim}
+                          </div>
+                        </div>
+                      </div>
+                    )
                   )}
                 </div>
               </div>
@@ -438,6 +529,13 @@ export function ReviewModal({
                                       </span>{" "}
                                       • ₹45,000
                                     </>
+                                  ) : isPrm045Receipt ? (
+                                    <>
+                                      420199990001 •{" "}
+                                      <span className="px-1 py-0.2 rounded bg-rose-100 text-rose-800 font-extrabold">
+                                        ₹45,000
+                                      </span>
+                                    </>
                                   ) : (
                                     <>
                                       634019991204 •{" "}
@@ -452,6 +550,8 @@ export function ReviewModal({
                                 <span className="font-semibold text-zinc-500">
                                   {isScenarioB
                                     ? "Bank CSV Row #42"
+                                    : isPrm045Receipt
+                                    ? "bank_ledger.csv #1"
                                     : "Bank CSV Row #19"}
                                 </span>
                                 <span className="font-mono font-bold text-zinc-900">
@@ -462,6 +562,13 @@ export function ReviewModal({
                                         8
                                       </span>{" "}
                                       • ₹45,000
+                                    </>
+                                  ) : isPrm045Receipt ? (
+                                    <>
+                                      420199990001 •{" "}
+                                      <span className="px-1 py-0.2 rounded bg-emerald-100 text-emerald-800 font-extrabold">
+                                        ₹15,000
+                                      </span>
                                     </>
                                   ) : (
                                     <>
