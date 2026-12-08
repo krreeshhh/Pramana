@@ -128,6 +128,20 @@ export const INITIAL_CASE_DIRECTORY: CaseDirectoryItem[] = [
     modalitySummary:
       "12 Screenshots (.png) • 6 Audios (.wav) • 4 Videos (.mp4)",
   },
+  {
+    id: "PRM-2026-045",
+    title: "Ramesh Broker ₹45,000 UPI / Tanglish & CGNAT Demo (STFD + AIForge-Doc)",
+    category: "Synthetic UPI Bundle + Public Forensic Test Inputs",
+    files: 5,
+    verified: 1,
+    contradictions: 2,
+    status: "Images + Text",
+    officerNotes:
+      "Synthetic Indian UPI bundle (chat_tanglish.txt, bank_ledger.csv, ipdr_syslog.csv) + STFD screenshot & AIForge-Doc-v2 abstention sample",
+    modalities: ["Images", "Text"],
+    modalitySummary:
+      "2 Test Receipts (STFD / AIForge-Doc) • 1 Tanglish Chat (.txt) • 2 Ledger/IPDR CSVs",
+  },
 ];
 
 export const CASE_QUEUE_PRESETS: Record<string, TriageItem[]> = {
@@ -245,6 +259,64 @@ export const CASE_QUEUE_PRESETS: Record<string, TriageItem[]> = {
       mediaKind: "receipt",
       timestamp: "04 Dec 2026 10:12 IST",
       batch: "Lot 4",
+    },
+  ],
+  "PRM-2026-045": [
+    {
+      id: "STFD-01",
+      source: "upi_spliced_stfd.jpg",
+      sourceType: "Screenshot (STFD Test)",
+      claim: "UTR 420199990001 • ₹45,000",
+      state: "CONTRADICTED",
+      stateLabel: "Amount Mismatch",
+      detail:
+        "STFD-style spliced payment screenshot claims ₹45,000 under UTR 420199990001, but bank_ledger.csv records ₹15,000 credited.",
+      status: "Needs Check",
+      mediaKind: "receipt",
+      timestamp: "14 Nov 2026 18:42 IST",
+      batch: "Lot 1",
+    },
+    {
+      id: "AIFORGE-01",
+      source: "ai_inpainted_aiforge.png",
+      sourceType: "Receipt (AIForge-Doc-v2)",
+      claim: "ABSTAIN_HUMAN_REVIEW • UTR 420199990001",
+      state: "NEAR_MATCH",
+      stateLabel: "Abstain: Officer Check",
+      detail:
+        "AIForge-Doc-v2 benchmark sample routed to human review (GPT-4o baseline 0.509 AUC) — inspect side-by-side with bank_ledger.csv (₹15,000).",
+      status: "Needs Check",
+      mediaKind: "receipt",
+      timestamp: "14 Nov 2026 18:42 IST",
+      batch: "Lot 1",
+    },
+    {
+      id: "TANGLISH-01",
+      source: "chat_tanglish.txt",
+      sourceType: "Tanglish Chat",
+      claim: "+91 98765 00112 (Ramesh_Broker) • ₹45,000",
+      state: "NEAR_MATCH",
+      stateLabel: "Tanglish Claim",
+      detail:
+        "Code-mixed Tanglish span ('naan 45000 anupitten', UTR 420199990001) vs Victim_Store reply ('bank statement la 15000 thaan vanthiruku').",
+      status: "Needs Check",
+      mediaKind: "chat",
+      timestamp: "14 Nov 2026 18:43 IST",
+      batch: "Lot 1",
+    },
+    {
+      id: "IPDR-CGNAT",
+      source: "ipdr_syslog.csv",
+      sourceType: "IPDR CSV",
+      claim: "Public IP 203.0.113.45 • Port: Missing",
+      state: "CGNAT_BLOCKED",
+      stateLabel: "CGNAT Guard",
+      detail:
+        "RFC 5737 TEST-NET-3 IP 203.0.113.45 has blank source_port — shared CGNAT attribution blocked until telecom port log arrives.",
+      status: "Stopped",
+      mediaKind: "ipdr",
+      timestamp: "14 Nov 2026 18:42 IST",
+      batch: "Lot 1",
     },
   ],
 };
@@ -458,6 +530,85 @@ export const CASE_VAULT_PRESETS: Record<string, VaultFileItem[]> = {
         "Amount: ₹62,500",
       ],
       triageVerdict: "Contradicted — Not Found in Bank Statement",
+    },
+  ],
+  "PRM-2026-045": [
+    {
+      name: "chat_tanglish.txt",
+      type: "Tanglish Chat",
+      sha256: "7a1d9b3c4e5f8021...4d91a0",
+      safetyNote: "Original Intact",
+      safetyTone: "emerald",
+      intakeTime: "14 Nov 2026 18:45 IST",
+      summary:
+        "Code-mixed Tamil-English WhatsApp export: Ramesh_Broker claims 'naan 45000 anupitten' (UTR 420199990001); Victim_Store reports ₹15,000 credited.",
+      extractedHighlights: [
+        "Sender: +91 98765 00112 (Ramesh_Broker)",
+        "UTR: 420199990001",
+        "Disputed: ₹45,000 vs ₹15,000",
+      ],
+      triageVerdict: "Claim Extracted — Corroborate Against Bank Ledger",
+    },
+    {
+      name: "bank_ledger.csv",
+      type: "Bank CSV",
+      sha256: "5b2e8c1d4a9f0312...8c21e4",
+      safetyNote: "Ledger Anchor",
+      safetyTone: "emerald",
+      intakeTime: "14 Nov 2026 18:46 IST",
+      summary:
+        "Separate bank ledger export (BANK_TXN) showing UTR 420199990001 credited ₹15,000 to Ramesh_B_Axis at 18:41:55+05:30.",
+      extractedHighlights: [
+        "UTR: 420199990001",
+        "Amount: ₹15,000",
+        "Alias: Ramesh_B_Axis",
+      ],
+      triageVerdict: "Authoritative Ledger — Contradicts ₹45,000 Claim",
+    },
+    {
+      name: "ipdr_syslog.csv",
+      type: "IPDR CSV",
+      sha256: "9c4f1a2b3d8e7045...1a66f2",
+      safetyNote: "CGNAT No Port",
+      safetyTone: "rose",
+      intakeTime: "14 Nov 2026 18:46 IST",
+      summary:
+        "Separate telecom IPDR export with RFC 5737 IP 203.0.113.45 and blank source_port at 18:42:08+05:30.",
+      extractedHighlights: [
+        "IP: 203.0.113.45",
+        "Source Port: Blank (CGNAT)",
+      ],
+      triageVerdict: "Blocked — Shared CGNAT Attribution Guard",
+    },
+    {
+      name: "upi_spliced_stfd.jpg",
+      type: "Screenshot (STFD)",
+      sha256: "2f8a4c6e1d9b3074...6e12b9",
+      safetyNote: "STFD Test Input",
+      safetyTone: "amber",
+      intakeTime: "14 Nov 2026 18:47 IST",
+      summary:
+        "Zegkim/STFD-style spliced smartphone screenshot claiming ₹45,000 transfer under UTR 420199990001.",
+      extractedHighlights: [
+        "Dataset: Zegkim/STFD",
+        "Claimed: ₹45,000",
+      ],
+      triageVerdict: "Contradicted by bank_ledger.csv (₹15,000)",
+    },
+    {
+      name: "ai_inpainted_aiforge.png",
+      type: "Receipt (AIForge-Doc-v2)",
+      sha256: "8d3e7f1a5c2b9081...3b74c5",
+      safetyNote: "Human Review Gate",
+      safetyTone: "amber",
+      intakeTime: "14 Nov 2026 18:47 IST",
+      summary:
+        "Scam-AI/AIForge-Doc-v2 style AI-inpainted receipt sample routed to Look First, AI Second human review.",
+      extractedHighlights: [
+        "Benchmark: AIForge-Doc-v2",
+        "Gate: ABSTAIN_HUMAN_REVIEW",
+      ],
+      triageVerdict: "Abstained — Officer Must Inspect With Bank CSV",
     },
   ],
 };

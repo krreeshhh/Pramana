@@ -193,6 +193,136 @@ export function BenchmarkTab() {
           </div>
         </div>
       </section>
+
+      {/* Scene 6: Public Forensic Datasets, Statutory Citations & Local Synthetic Bundle */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-7 bg-white rounded-[24px] p-6 shadow-soft border border-[#EAECEF]">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 className="text-sm font-bold text-zinc-900">
+              Public Forensic Datasets &amp; Official Citations
+            </h3>
+            <span className="text-[11px] font-mono font-semibold text-[#F25C2A]">
+              Verified External References
+            </span>
+          </div>
+          <div className="space-y-2.5 text-xs">
+            <div className="p-3 rounded-2xl bg-[#F8F9FA] border border-[#EAECEF]">
+              <div className="flex items-center justify-between gap-2 font-semibold text-zinc-900">
+                <span>Zegkim/STFD (Screenshot Text Forgery Dataset)</span>
+                <a
+                  href="https://huggingface.co/datasets/Zegkim/STFD"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[11px] font-mono text-[#F25C2A] hover:underline"
+                >
+                  Hugging Face ↗
+                </a>
+              </div>
+              <p className="text-[11px] text-zinc-500 mt-1">
+                Smartphone screenshot text-forgery test inputs for OCR and visual inspection (check HF card reuse terms).
+              </p>
+            </div>
+
+            <div className="p-3 rounded-2xl bg-[#F8F9FA] border border-[#EAECEF]">
+              <div className="flex items-center justify-between gap-2 font-semibold text-zinc-900">
+                <span>Scam-AI/AIForge-Doc-v2 &amp; gpt4o-receipt</span>
+                <a
+                  href="https://huggingface.co/Scam-AI"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[11px] font-mono text-[#F25C2A] hover:underline"
+                >
+                  Hugging Face ↗
+                </a>
+              </div>
+              <p className="text-[11px] text-zinc-500 mt-1">
+                3,066 paired GPT-Image-2 forgeries (GPT-4o scores 0.509 AUC on 1,624-image test split; DocTamper drops 0.98 → 0.563 AUC) — motivates bank-ledger cross-checks over standalone LLM guessing.
+              </p>
+            </div>
+
+            <div className="p-3 rounded-2xl bg-[#F8F9FA] border border-[#EAECEF]">
+              <div className="flex items-center justify-between gap-2 font-semibold text-zinc-900">
+                <span>DocTamper (CVPR 2023 • 170k Images)</span>
+                <a
+                  href="https://zenodo.org/records/15095089"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[11px] font-mono text-[#F25C2A] hover:underline"
+                >
+                  Zenodo ↗
+                </a>
+              </div>
+              <p className="text-[11px] text-zinc-500 mt-1">
+                Bilingual zh/en academic tampering benchmark (research-only context).
+              </p>
+            </div>
+
+            <div className="p-3 rounded-2xl bg-[#F8F9FA] border border-[#EAECEF]">
+              <div className="font-semibold text-zinc-900">
+                NCRB 2024 &amp; BSA Sec. 63(4) Legal Basis
+              </div>
+              <p className="text-[11px] text-zinc-500 mt-1">
+                NCRB 2024: 73,987 of 1,01,928 cybercrime FIRs (72.6%) had Fraud motive; NCRP 2025: 24,02,579 complaints (₹22,495 Cr). Hash nexus upheld in <em>Pune Bar Association v. Union of India</em> (W.P.(C) No. 599 of 2026).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 bg-white rounded-[24px] p-6 shadow-soft border border-[#EAECEF] flex flex-col justify-between gap-4">
+          <div>
+            <span className="px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-700 font-mono text-[10px] font-semibold uppercase tracking-wider">
+              Case PRM-2026-045 Bundle
+            </span>
+            <h3 className="text-sm font-bold text-zinc-900 mt-2.5">
+              Synthetic Indian UPI Test Dataset
+            </h3>
+            <p className="text-[11px] text-zinc-500 mt-1 leading-relaxed">
+              Ready-to-upload synthetic files wired into Case{" "}
+              <span className="font-mono font-semibold text-zinc-800">
+                PRM-2026-045
+              </span>{" "}
+              with separated bank/IPDR exports and RFC 5737 documentation IP{" "}
+              <span className="font-mono">203.0.113.45</span>.
+            </p>
+            <div className="mt-3 space-y-2">
+              <a
+                href="/datasets/chat_tanglish.txt"
+                download
+                className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#F8F9FA] hover:bg-zinc-100 border border-[#EAECEF] text-xs font-medium text-zinc-800 transition-colors"
+              >
+                <span className="font-mono">chat_tanglish.txt</span>
+                <span className="text-[11px] text-[#F25C2A] font-semibold">
+                  Download ↓
+                </span>
+              </a>
+              <a
+                href="/datasets/bank_ledger.csv"
+                download
+                className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#F8F9FA] hover:bg-zinc-100 border border-[#EAECEF] text-xs font-medium text-zinc-800 transition-colors"
+              >
+                <span className="font-mono">bank_ledger.csv</span>
+                <span className="text-[11px] text-[#F25C2A] font-semibold">
+                  Download ↓
+                </span>
+              </a>
+              <a
+                href="/datasets/ipdr_syslog.csv"
+                download
+                className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#F8F9FA] hover:bg-zinc-100 border border-[#EAECEF] text-xs font-medium text-zinc-800 transition-colors"
+              >
+                <span className="font-mono">ipdr_syslog.csv</span>
+                <span className="text-[11px] text-[#F25C2A] font-semibold">
+                  Download ↓
+                </span>
+              </a>
+            </div>
+          </div>
+          <div className="text-[11px] text-zinc-500 bg-amber-50 border border-amber-200 rounded-xl p-3">
+            Tip: Switch to Case <strong className="text-zinc-800">PRM-2026-045</strong> in the Case Directory or upload these files into{" "}
+            <strong className="text-zinc-800">Original Files</strong> to test live SHA-256 locking.
+          </div>
+        </div>
+      </section>
     </motion.div>
   );
 }

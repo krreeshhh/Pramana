@@ -132,6 +132,35 @@ const TIMELINE_BY_CASE: Record<string, TimelineEntry[]> = {
       tone: "indigo",
     },
   ],
+  "PRM-2026-045": [
+    {
+      id: "t1",
+      istWindow: "14 Nov 2026 • 18:41:55 IST",
+      title: "1. Bank Ledger Credit (bank_ledger.csv)",
+      description:
+        "Authoritative BANK_TXN row records ₹15,000 credited under UTR 420199990001 (alias Ramesh_B_Axis).",
+      badgeLabel: "Ledger Anchor",
+      tone: "blue",
+    },
+    {
+      id: "t2",
+      istWindow: "14 Nov 2026 • 18:42:08 IST",
+      title: "2. Telecom IPDR Log (ipdr_syslog.csv)",
+      description:
+        "RFC 5737 IP 203.0.113.45 logged without source_port — CGNAT attribution blocked until port log arrives.",
+      badgeLabel: "Needs Officer Check",
+      tone: "orange",
+    },
+    {
+      id: "t3",
+      istWindow: "14 Nov 2026 • 18:42:10 – 18:43:05 IST",
+      title: "3. Tanglish WhatsApp Chat & Spliced Receipt",
+      description:
+        "Ramesh_Broker claims 'naan 45000 anupitten' with upi_spliced_stfd.jpg; Victim_Store reports ₹15,000 in bank statement.",
+      badgeLabel: "Needs Officer Check",
+      tone: "orange",
+    },
+  ],
 };
 
 export function TimelineTab({ activeCaseId }: TimelineTabProps) {

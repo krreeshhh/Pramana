@@ -1,0 +1,2 @@
+record_type,timestamp_ist,public_ip,source_port,account_alias,notes
+IPDR_LOG,2026-11-14T18:42:08+05:30,203.0.113.45,,Ramesh_Broker,Shared CGNAT IP without source port

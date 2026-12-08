@@ -1,0 +1,2 @@
+record_type,timestamp_ist,utr,amount_inr,account_alias,notes
+BANK_TXN,2026-11-14T18:41:55+05:30,420199990001,15000,Ramesh_B_Axis,Credited amount mismatch vs screenshot
