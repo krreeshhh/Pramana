@@ -208,7 +208,7 @@ export function WorkbenchView({
             <span className="font-bold text-xs tracking-tight text-zinc-900">
               Pramana
             </span>
-            <span className="text-[11px] font-mono text-zinc-400">v0.1</span>
+            <span className="text-[11px] font-mono text-zinc-400">v2.6</span>
           </button>
 
           <motion.button

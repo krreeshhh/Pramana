@@ -113,7 +113,7 @@ export function ArchitectureTab({
           </span>
           <span className="px-3.5 py-2 rounded-2xl bg-white/5 border border-white/10 text-xs font-mono text-zinc-200 flex items-center gap-2">
             <Lock className="w-4 h-4 text-[#F25C2A]" />
-            SHA-256 Immutable
+            Post-Ingestion SHA-256
           </span>
         </div>
       </section>
@@ -140,7 +140,7 @@ export function ArchitectureTab({
                   Read-Only Intake &amp; SHA-256 Vault
                 </h3>
                 <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-mono text-[11px] font-semibold">
-                  Immutable Copy
+                  Read-Only Working Copy
                 </span>
               </div>
               <p className="text-xs text-zinc-500 mt-1">
@@ -388,8 +388,8 @@ export function ArchitectureTab({
                   Audit Verification
                 </h3>
                 <p className="text-xs text-zinc-500 mt-1">
-                  Separates immutable evidence from AI triage notes so court
-                  submissions remain strictly compliant.
+                  Separates read-only working copies from AI triage notes so
+                  draft submissions remain strictly compliant.
                 </p>
               </div>
             </div>
@@ -408,12 +408,12 @@ export function ArchitectureTab({
               <div className="flex items-center gap-2 font-mono text-xs font-bold text-emerald-700">
                 <FolderLock className="w-4 h-4 shrink-0" />
                 <span className="truncate">
-                  /01_Immutable_Evidence_And_BSA63_Checklist/
+                  /01_ReadOnly_Working_Copy_And_BSA63_Checklist/
                 </span>
               </div>
               <p className="text-xs text-zinc-600 mt-2">
-                Raw Files + SHA-256 Hashes + Unsigned BSA Sec. 63 Part A/B
-                Checklist.
+                Working Copies + SHA-256 Hashes + Unsigned BSA Sec. 63(4) Part
+                A/B Checklist.
               </p>
             </div>
 

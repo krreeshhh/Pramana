@@ -14,11 +14,11 @@ interface ExportModalProps {
 }
 
 const SHA256_SUMS_LINES = [
-  "e3b0c44298fc1c149afbf4c8996fb924...9a41b8  01_Immutable_Evidence_And_BSA63_Checklist/upi_receipt_01.png: OK",
-  "8f434346648f6b96df89dda901c5176b...02d91c  01_Immutable_Evidence_And_BSA63_Checklist/upi_receipt_02.png: OK",
-  "4b227777d4dd1fc61c6f884f48641d02...71e40f  01_Immutable_Evidence_And_BSA63_Checklist/mule_account_ledger_03.csv: OK",
-  "7902699be42c8a8e46fbbb4501726517...33c812  01_Immutable_Evidence_And_BSA63_Checklist/ipdr_session_04.csv: OK",
-  "2c26b46b68ffc68ff99b453c1d304134...55a901  01_Immutable_Evidence_And_BSA63_Checklist/chat_export_01.txt: OK",
+  "e3b0c44298fc1c149afbf4c8996fb924...9a41b8  01_ReadOnly_Working_Copy_And_BSA63_Checklist/upi_receipt_01.png: OK",
+  "8f434346648f6b96df89dda901c5176b...02d91c  01_ReadOnly_Working_Copy_And_BSA63_Checklist/upi_receipt_02.png: OK",
+  "4b227777d4dd1fc61c6f884f48641d02...71e40f  01_ReadOnly_Working_Copy_And_BSA63_Checklist/mule_account_ledger_03.csv: OK",
+  "7902699be42c8a8e46fbbb4501726517...33c812  01_ReadOnly_Working_Copy_And_BSA63_Checklist/ipdr_session_04.csv: OK",
+  "2c26b46b68ffc68ff99b453c1d304134...55a901  01_ReadOnly_Working_Copy_And_BSA63_Checklist/chat_export_01.txt: OK",
 ];
 
 export function ExportModal({
@@ -34,7 +34,7 @@ export function ExportModal({
   const handleDownloadManifest = () => {
     const content = [
       "# Pramana Split Court-Handoff Manifest (100% Synthetic Demo)",
-      "# Folder 1: /01_Immutable_Evidence_And_BSA63_Checklist/ (Raw Files + Unsigned BSA Sec. 63 Part A/B)",
+      "# Folder 1: /01_ReadOnly_Working_Copy_And_BSA63_Checklist/ (Working Copies + Unsigned BSA Sec. 63(4) Part A/B)",
       "# Folder 2: /02_AI_Triage_And_Review_Audit/ (Non-Evidentiary AI Brief + Officer Review Audit)",
       "",
       ...SHA256_SUMS_LINES,
@@ -123,16 +123,16 @@ export function ExportModal({
               <div className="p-4 rounded-2xl bg-[#F8F9FA] border border-[#EAECEF]">
                 <div className="text-xs font-extrabold text-zinc-900 flex items-center gap-1.5">
                   <FolderLock className="w-4 h-4 text-emerald-600" />
-                  /01_Immutable_Evidence_And_BSA63/
+                  /01_ReadOnly_Working_Copy_And_BSA63/
                 </div>
                 <ul className="mt-2.5 space-y-1.5 text-[11px] text-zinc-600">
-                  <li>• Untouched original case files</li>
-                  <li>• SHA-256 safety lock numbers list</li>
+                  <li>• Read-only working copies (post-ingestion SHA-256)</li>
+                  <li>• Unkeyed SHA-256 verification list</li>
                   <li>• Date &amp; time handling log (IST)</li>
                   <li>
                     • Unsigned{" "}
-                    <strong>BSA Sec. 63 Part A &amp; Part B Checklist</strong>{" "}
-                    (Part A by file keeper; Part B by cyber expert under BSA
+                    <strong>BSA Sec. 63(4) &amp; Schedule Part A/B Checklist</strong>{" "}
+                    (Part A by custodian; Part B by qualified expert under BSA
                     Sec. 39(1) or IT Act Sec. 79A)
                   </li>
                 </ul>

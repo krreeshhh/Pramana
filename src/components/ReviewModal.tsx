@@ -198,7 +198,7 @@ export function ReviewModal({
                       </div>
                       <div className="font-mono text-[11px] bg-[#F8F9FA] p-3 rounded-xl space-y-1">
                         <div>
-                          Public_IPv4: <strong>103.21.124.88</strong>
+                          Public_IPv4: <strong>203.0.113.45</strong>
                         </div>
                         <div>
                           Timestamp_IST: <strong>06-Dec-2026 09:51:12</strong>

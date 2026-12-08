@@ -241,7 +241,7 @@ export default function HomePage() {
         onDownload={() => {
           setExportModalOpen(false);
           showToast(
-            "Court Pack (.zip) created: /01_Immutable_Evidence_And_BSA63/ + /02_AI_Triage_And_Review_Audit/"
+            "Court Pack (.zip) created: /01_ReadOnly_Working_Copy_And_BSA63/ + /02_AI_Triage_And_Review_Audit/"
           );
         }}
       />

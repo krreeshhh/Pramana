@@ -45,7 +45,7 @@ export const DEFAULT_TRIAGE_ITEMS: TriageItem[] = [
     id: "IPDR-04",
     source: "ipdr_session_04.csv",
     sourceType: "Text / CSV",
-    claim: "Public IP 103.21.124.88 • Port: Missing",
+    claim: "Public IP 203.0.113.45 • Port: Missing",
     state: "CGNAT_BLOCKED",
     stateLabel: "CGNAT: 12.8 Suspects",
     detail:
@@ -306,9 +306,9 @@ export const VAULT_FILES: VaultFileItem[] = [
     safetyTone: "rose",
     intakeTime: "06 Dec 2026 09:33 IST",
     summary:
-      "Telecom IPDR session log for public IPv4 103.21.124.88 at 09:51:12 IST without a translated source port.",
+      "Telecom IPDR session log for public IPv4 203.0.113.45 at 09:51:12 IST without a translated source port.",
     extractedHighlights: [
-      "IP: 103.21.124.88",
+      "IP: 203.0.113.45",
       "Translated Port: NULL",
       "Avg Candidates: 12.8",
     ],
